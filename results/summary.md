@@ -1,6 +1,6 @@
 # Results summary
 
-Generated 2026-11-28 01:14. Train/CV: 2011-01-03–2022-12-30 (n=3020), held-out test: 2023-01-03–2026-11-13 (n=971).
+Generated 2026-11-28 02:08. Train/CV: 2011-01-03–2022-12-30 (n=3020), held-out test: 2023-01-03–2026-11-13 (n=971).
 Test up-day rate: **0.542** (majority-class accuracy). Main feature set: *All intl + prior-day U.S. (spec)* (25 features).
 
 ## Classification on the held-out test set

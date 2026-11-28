@@ -128,7 +128,12 @@ def load_minutes(sym: str) -> pd.Series:
     ts = ts.dt.tz_localize(ET, ambiguous="NaT", nonexistent="NaT").dt.tz_convert("UTC")
     s = pd.Series(df["c"].values, index=pd.DatetimeIndex(ts))
     s = s[s.index.notna()].sort_index()
-    return s[~s.index.duplicated(keep="last")]
+    s = s[~s.index.duplicated(keep="last")]
+    # Drop isolated bad prints (e.g. a DAX bar at 4x the index): >10% away from
+    # the median of the surrounding 31 bars.
+    med = s.rolling(31, center=True, min_periods=5).median()
+    bad = (np.log(s / med)).abs() > 0.10
+    return s[~bad]
 
 
 def _snapshot(s: pd.Series, dates: pd.DatetimeIndex, tz: str, hhmm: str):

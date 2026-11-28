@@ -1,0 +1,177 @@
+  dax: rescaled 896 days, blanked 6 days around [datetime.date(2020, 6, 15), datetime.date(2023, 12, 4)]
+  dax       2010-11-15..2026-11-13 days=4082 p_pre missing=0.3%
+  cac       2010-11-15..2026-11-13 days=4073 p_pre missing=0.1%
+  ftse      2010-11-15..2026-11-13 days=4049 p_pre missing=0.2%
+  stoxx50: rescaled 30 days, blanked 3 days around [datetime.date(2018, 12, 17)]
+  stoxx50   2010-11-15..2019-02-01 days=2091 p_pre missing=0.4%
+  spx       2010-11-15..2026-11-13 days=4124 p_pre missing=0.2%
+  nikkei    2010-11-15..2026-11-13 days=4119 p_pre missing=0.3%
+  hangseng  2010-11-15..2026-11-13 days=3306 p_pre missing=0.4%
+               first        last  days  pre_missing_pct  median_level_vs_cash_pct  p99_abs_level_vs_cash_pct  corr_returns_at_eu_close  tz_check_corr_summer  tz_check_corr_winter
+symbol                                                                                                                                                                            
+dax       2010-11-15  2026-11-13  4082            0.294                     0.051                      3.716                     0.981                   NaN                   NaN
+cac       2010-11-15  2026-11-13  4073            0.147                    -0.008                      3.758                     0.983                   NaN                   NaN
+ftse      2010-11-15  2026-11-13  4049            0.222                    -0.169                      2.986                     0.979                   NaN                   NaN
+stoxx50   2010-11-15  2019-02-01  2091            0.383                    -0.326                      4.266                     0.971                   NaN                   NaN
+spx       2010-11-15  2026-11-13  4124            0.170                    -0.043                      2.592                       NaN                 0.982                 0.971
+nikkei    2010-11-15  2026-11-13  4119            0.291                     0.052                      4.974                       NaN                   NaN                   NaN
+hangseng  2010-11-15  2026-11-13  3306            0.393                    -0.079                      4.493                       NaN                   NaN                   NaN
+(3991, 42) features: ['spy_oc_lag', 'spy_cc_lag', 'spy_cc5_lag', 'spy_rv5', 'spy_rv20', 'vix_lag', 'vix_chg_lag', 'spy_gap', 'nikkei_ret', 'nikkei_oc', 'nikkei_closed', 'hangseng_ret', 'hangseng_oc', 'hangseng_closed', 'shanghai_ret', 'shanghai_oc', 'shanghai_closed', 'dax_gap', 'dax_closed', 'dax_lag', 'cac_gap', 'cac_closed', 'cac_lag', 'ftse_lag', 'pre_dax', 'pre_dax_missing', 'on_dax', 'on_dax_missing', 'pre_cac', 'pre_cac_missing', 'on_cac', 'on_cac_missing', 'pre_ftse', 'pre_ftse_missing', 'on_ftse', 'on_ftse_missing', 'fut_nikkei', 'fut_nikkei_missing', 'pre_spx', 'pre_spx_missing']
+train 2011-01-03..2022-12-30 n=3020 up-rate=0.542
+test  2023-01-03..2026-11-13 n=971 up-rate=0.542
+.............                                                            [100%]
+=============================== warnings summary ===============================
+tests/test_leakage.py::test_preopen_snapshot_never_reads_past_0925_et
+tests/test_leakage.py::test_preopen_snapshot_never_reads_past_0925_et
+tests/test_leakage.py::test_preopen_snapshot_never_reads_past_0925_et
+tests/test_leakage.py::test_preopen_snapshot_never_reads_past_0925_et
+tests/test_leakage.py::test_preopen_snapshot_never_reads_past_0925_et
+tests/test_leakage.py::test_preopen_snapshot_never_reads_past_0925_et
+tests/test_leakage.py::test_preopen_snapshot_never_reads_past_0925_et
+tests/test_leakage.py::test_preopen_snapshot_never_reads_past_0925_et
+  /Users/naman/Desktop/gitprojs/cs441-final/.venv/lib/python3.13/site-packages/pandas/core/indexes/datetimelike.py:1029: Pandas4Warning: DatetimeIndex.values returning an ndarray that drops timezone information is deprecated. In a future version, this will return the underlying DatetimeArray instead. Use 'DatetimeIndex.tz_convert(None).to_numpy()' to get a NumPy array of UTC values, or 'DatetimeIndex.array' to get the ExtensionArray.
+  See https://pandas.pydata.org/docs/dev/whatsnew/v3.1.0.html#whatsnew-310-deprecations-values for more details.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+13 passed, 8 warnings in 1.90s
+[01:56:48] data 2011-01-03..2026-11-13 n=3991
+[01:56:51]   gap clf LogReg          auc=0.726 acc=0.669
+[01:56:55]   gap clf KNN             auc=0.698 acc=0.642
+[01:56:59]   gap clf SVM-RBF         auc=0.729 acc=0.673
+[01:57:15]   gap clf RandomForest    auc=0.716 acc=0.678
+[01:57:32]   gap clf GBM (HistGB)    auc=0.718 acc=0.671
+[01:57:47]   gap set Prior-day U.S. only (16:00 ET)                auc=0.511 r2=0.002
+[01:58:10]   gap set Asia cash closes (~04:00 ET)                  auc=0.659 r2=0.077
+[01:58:31]   gap set Europe cash open only (~03:00 ET)             auc=0.720 r2=0.209
+[01:58:53]   gap set Asia + Europe cash open (~04:00 ET) [MAIN]    auc=0.726 r2=0.223
+[01:59:10]   gap set + Europe index level at 09:25 ET              auc=0.829 r2=0.537
+[01:59:25]   gap set Benchmark: S&P futures at 09:25 ET            auc=0.986 r2=0.932
+[01:59:42]   gap set Benchmark + all international                 auc=0.984 r2=0.934
+[01:59:45] gap done
+[01:59:45]   vol HAR baseline: prior ranges + realized vol + VIX    Ridge            r2=0.364 gain=+0.000 p=1.000
+[01:59:56]   vol HAR baseline: prior ranges + realized vol + VIX    GBM-Reg (HistGB) r2=0.365 gain=+0.003 p=0.396
+[01:59:56]   vol + |Asia| overnight moves                           Ridge            r2=0.361 gain=-0.004 p=0.670
+[02:00:08]   vol + |Asia| overnight moves                           GBM-Reg (HistGB) r2=0.361 gain=-0.004 p=0.611
+[02:00:08]   vol + |Asia| + |Europe open|  [MAIN, ~04:00 ET]        Ridge            r2=0.360 gain=-0.006 p=0.675
+[02:00:20]   vol + |Asia| + |Europe open|  [MAIN, ~04:00 ET]        GBM-Reg (HistGB) r2=0.357 gain=-0.011 p=0.741
+[02:00:20]   vol + |Europe at 09:25 ET|                             Ridge            r2=0.366 gain=+0.004 p=0.416
+[02:00:32]   vol + |Europe at 09:25 ET|                             GBM-Reg (HistGB) r2=0.351 gain=-0.021 p=0.883
+[02:00:32]   vol + |U.S. opening gap| (known at 09:30)              Ridge            r2=0.374 gain=+0.016 p=0.124
+[02:00:44]   vol + |U.S. opening gap| (known at 09:30)              GBM-Reg (HistGB) r2=0.360 gain=-0.006 p=0.637
+[02:00:45]   vol International magnitudes only (no U.S. vol info)   Ridge            r2=0.064 gain=-0.471 p=1.000
+[02:00:56]   vol International magnitudes only (no U.S. vol info)   GBM-Reg (HistGB) r2=0.004 gain=-0.565 p=1.000
+[02:00:57] vol done
+[02:01:12]   timeline levels dax
+[02:01:18]   timeline levels cac
+[02:01:24]   timeline levels ftse
+[02:01:27]   16:00 International markets     gap_auc=0.511 r2=0.002 oc_auc=0.514
+[02:01:31]   16:00 S&P futures (benchmark)   gap_auc=0.494 r2=-0.000 oc_auc=0.480
+[02:01:34]   16:00 Combined                  gap_auc=0.508 r2=0.002 oc_auc=0.486
+[02:01:38]   20:00 International markets     gap_auc=0.511 r2=0.002 oc_auc=0.514
+[02:01:41]   20:00 S&P futures (benchmark)   gap_auc=0.677 r2=0.164 oc_auc=0.497
+[02:01:44]   20:00 Combined                  gap_auc=0.666 r2=0.156 oc_auc=0.507
+[02:01:48]   00:00 International markets     gap_auc=0.511 r2=0.002 oc_auc=0.514
+[02:01:51]   00:00 S&P futures (benchmark)   gap_auc=0.786 r2=0.426 oc_auc=0.495
+[02:01:55]   00:00 Combined                  gap_auc=0.778 r2=0.420 oc_auc=0.502
+[02:01:58]   02:00 International markets     gap_auc=0.511 r2=0.002 oc_auc=0.514
+[02:02:02]   02:00 S&P futures (benchmark)   gap_auc=0.795 r2=0.456 oc_auc=0.492
+[02:02:05]   02:00 Combined                  gap_auc=0.788 r2=0.455 oc_auc=0.499
+[02:02:09]   03:30 International markets     gap_auc=0.655 r2=0.138 oc_auc=0.505
+[02:02:12]   03:30 S&P futures (benchmark)   gap_auc=0.827 r2=0.537 oc_auc=0.498
+[02:02:16]   03:30 Combined                  gap_auc=0.825 r2=0.534 oc_auc=0.510
+[02:02:19]   05:00 International markets     gap_auc=0.743 r2=0.217 oc_auc=0.492
+[02:02:23]   05:00 S&P futures (benchmark)   gap_auc=0.866 r2=0.642 oc_auc=0.493
+[02:02:26]   05:00 Combined                  gap_auc=0.859 r2=0.588 oc_auc=0.495
+[02:02:30]   07:00 International markets     gap_auc=0.753 r2=0.242 oc_auc=0.486
+[02:02:33]   07:00 S&P futures (benchmark)   gap_auc=0.896 r2=0.434 oc_auc=0.474
+[02:02:37]   07:00 Combined                  gap_auc=0.887 r2=0.522 oc_auc=0.483
+[02:02:40]   08:30 International markets     gap_auc=0.768 r2=0.267 oc_auc=0.501
+[02:02:44]   08:30 S&P futures (benchmark)   gap_auc=0.938 r2=0.552 oc_auc=0.488
+[02:02:47]   08:30 Combined                  gap_auc=0.938 r2=0.630 oc_auc=0.501
+[02:02:50]   09:25 International markets     gap_auc=0.786 r2=0.293 oc_auc=0.506
+[02:02:54]   09:25 S&P futures (benchmark)   gap_auc=0.986 r2=0.932 oc_auc=0.492
+[02:02:57]   09:25 Combined                  gap_auc=0.984 r2=0.935 oc_auc=0.507
+[02:02:57] timeline done
+[02:03:04]   train 2013–2022 (exploration): H1 rho=+0.058 p=0.002  H2 rate=0.577 p=0.000  H3 rho=+0.014
+[02:03:06]   TEST 2023–2026: H1 rho=+0.004 p=0.446  H2 rate=0.518 p=0.335  H3 rho=-0.037
+[02:03:06] decomposition done
+[02:03:08] train n=3020 test n=971  main feature set: All intl + prior-day U.S. (spec) (25 cols)
+[02:03:17] Classifiers (main feature set):
+[02:03:20]   LogReg             cv_auc=0.497 test_auc=0.511 acc=0.539 (3s)
+[02:03:23]   KNN                cv_auc=0.512 test_auc=0.478 acc=0.518 (3s)
+[02:03:28]   SVM-RBF            cv_auc=0.498 test_auc=0.486 acc=0.524 (5s)
+[02:03:44]   RandomForest       cv_auc=0.507 test_auc=0.477 acc=0.525 (16s)
+[02:04:01]   GBM (HistGB)       cv_auc=0.505 test_auc=0.499 acc=0.529 (17s)
+[02:04:22] Ablations:
+[02:04:25]   Asia only                        LogReg          test_auc=0.502 p=0.462
+[02:04:39]   Asia only                        GBM (HistGB)    test_auc=0.486 p=0.773
+[02:04:42]   Europe open gap only (daily data) LogReg          test_auc=0.482 p=0.844
+[02:04:59]   Europe open gap only (daily data) GBM (HistGB)    test_auc=0.480 p=0.856
+[02:05:03]   Europe pre-open to 09:25 ET      LogReg          test_auc=0.495 p=0.598
+[02:05:20]   Europe pre-open to 09:25 ET      GBM (HistGB)    test_auc=0.484 p=0.794
+[02:05:23]   All international                LogReg          test_auc=0.506 p=0.360
+[02:05:41]   All international                GBM (HistGB)    test_auc=0.480 p=0.850
+[02:05:44]   All intl + prior-day U.S. (spec) LogReg          test_auc=0.511 p=0.271
+[02:05:57]   All intl + prior-day U.S. (spec) GBM (HistGB)    test_auc=0.499 p=0.522
+[02:06:00]   Spec + Asian futures + EU overnight LogReg          test_auc=0.522 p=0.116
+[02:06:14]   Spec + Asian futures + EU overnight GBM (HistGB)    test_auc=0.505 p=0.382
+[02:06:17]   Prior-day U.S. only              LogReg          test_auc=0.513 p=0.227
+[02:06:31]   Prior-day U.S. only              GBM (HistGB)    test_auc=0.523 p=0.105
+[02:06:35]   U.S. pre-market (S&P futures) only LogReg          test_auc=0.492 p=0.668
+[02:06:52]   U.S. pre-market (S&P futures) only GBM (HistGB)    test_auc=0.505 p=0.392
+[02:06:55]   Everything (+ futures, U.S. pre-market, gap) LogReg          test_auc=0.519 p=0.148
+[02:07:13]   Everything (+ futures, U.S. pre-market, gap) GBM (HistGB)    test_auc=0.490 p=0.695
+[02:07:13] Regression variant:
+[02:07:14]   Ridge: oos_r2=0.0003
+[02:07:26]   GBM-Reg (HistGB): oos_r2=-0.0102
+[02:07:26] Walk-forward (2015-present):
+[02:07:28]   walk-forward 2015 done
+[02:07:32]   walk-forward 2016 done
+[02:07:37]   walk-forward 2017 done
+[02:07:41]   walk-forward 2018 done
+[02:07:48]   walk-forward 2019 done
+[02:07:55]   walk-forward 2020 done
+[02:08:03]   walk-forward 2021 done
+[02:08:11]   walk-forward 2022 done
+[02:08:18]   walk-forward 2023 done
+[02:08:25]   walk-forward 2024 done
+[02:08:33]   walk-forward 2025 done
+[02:08:43]   walk-forward 2026 done
+[02:08:53] Done. See results/summary.md
+# Europe at the U.S. open: supplementary experiment
+
+Window: 2024-01-22 – 2026-11-13 (680 U.S. trading days with hourly European data). Europe level taken at the last hourly bar ending ≤ 09:30 ET.
+
+## Correlations
+
+| feature                                      |   corr_with_spy_gap |   corr_with_spy_open_to_close |
+|:---------------------------------------------|--------------------:|------------------------------:|
+| dax_gap                                      |               0.381 |                        -0.182 |
+| cac_gap                                      |               0.359 |                        -0.234 |
+| dax_since_close_9et                          |               0.557 |                        -0.155 |
+| dax_open_to_9et                              |               0.324 |                        -0.007 |
+| cac_since_close_9et                          |               0.531 |                        -0.175 |
+| cac_open_to_9et                              |               0.355 |                         0.012 |
+| ftse_since_close_9et                         |               0.490 |                        -0.171 |
+| stoxx50_since_close_9et                      |               0.603 |                        -0.156 |
+| stoxx50_open_to_9et                          |               0.573 |                        -0.112 |
+| dax_open_to_9et (residual after SPY gap)     |               0.000 |                         0.022 |
+| stoxx50_open_to_9et (residual after SPY gap) |               0.000 |                        -0.077 |
+
+(|r| > 0.077 is roughly significant at 5% for n=680.)
+
+## Expanding-window logistic regression (refit every 20 days, first 200 days burn-in)
+
+| features                    |   n_oos |   auc |   auc_lo |   auc_hi |   auc_perm_p |
+|:----------------------------|--------:|------:|---------:|---------:|-------------:|
+| A: Europe open gap          | 480.000 | 0.525 |    0.482 |    0.569 |        0.165 |
+| B: A + Europe open→09:00 ET | 480.000 | 0.492 |    0.441 |    0.535 |        0.603 |
+| A + SPY gap                 | 480.000 | 0.516 |    0.472 |    0.561 |        0.260 |
+| B + SPY gap                 | 480.000 | 0.481 |    0.429 |    0.526 |        0.762 |
+
+AUC(B) − AUC(A) = -0.033, 95% block-bootstrap CI [-0.079, +0.004], P(diff ≤ 0) = 0.960.
+
+Caveat: ~2 years is a small sample; treat this as an estimate of the information lost by using the European open instead of the 09:00 ET level, not as a model.
+figures -> /Users/naman/Desktop/gitprojs/cs441-final/results/figures
+EXIT 0

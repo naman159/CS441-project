@@ -2,6 +2,13 @@
 
 CS 441 final project: Sharma, Chokshi, Joshi, Ranawat.
 
+> **Start with [`REPORT.md`](REPORT.md)**, which synthesizes four tasks.
+> The original open→close direction task is null (AUC ≈ 0.50). The same
+> overnight international data predicts the U.S. **opening gap** strongly
+> (AUC 0.73 from free daily cash data by 04:00 ET, 0.83 with Europe at
+> 09:25; stable 2015–2026). The overnight information is priced in by the
+> open. This README covers the data and the original task in detail.
+
 For each U.S. trading day *T* we predict whether SPY closes above its open,
 using only information observable before the U.S. open. As in the proposal,
 the inputs are:
@@ -96,6 +103,9 @@ src/models.py           LogReg (baseline), KNN, SVM-RBF, RandomForest, GBM; expa
 src/evaluate.py         metrics, permutation / block-bootstrap / McNemar / Holm, strategy P&L
 src/run_experiments.py  baselines, models, ablations, regression, strategy, walk-forward -> results/
 src/europe_intraday.py  cross-check on Yahoo hourly data (2024-2026)
+src/tasks.py            task 2 (opening gap) and task 3 (intraday range) -> results/gap, results/vol
+src/timeline.py         overnight information timeline (16:00 -> 09:25 ET) -> results/timeline
+src/decomposition.py    task 4, pre-registered gap decomposition -> results/decomposition
 src/plots.py            figures
 src/predict_today.py    the morning application (live 09:25 European levels from Yahoo 1-min)
 tests/test_leakage.py   look-ahead perturbation tests, 09:25 snapshot test, timezone regression test

@@ -1,0 +1,26 @@
+[01:50:55] data 2011-01-03..2026-11-13 n=3991
+[01:50:59]   gap clf LogReg          auc=0.726 acc=0.669
+[01:51:02]   gap clf KNN             auc=0.698 acc=0.642
+[01:51:07]   gap clf SVM-RBF         auc=0.729 acc=0.673
+[01:51:22]   gap clf RandomForest    auc=0.716 acc=0.678
+[01:51:42]   gap clf GBM (HistGB)    auc=0.718 acc=0.671
+[01:52:07]   gap set Prior-day U.S. only (16:00 ET)                auc=0.511 r2=0.002
+[01:52:30]   gap set Asia cash closes (~04:00 ET)                  auc=0.659 r2=0.078
+[01:52:52]   gap set Europe cash open only (~03:00 ET)             auc=0.720 r2=0.209
+[01:53:17]   gap set Asia + Europe cash open (~04:00 ET) [MAIN]    auc=0.726 r2=0.230
+[01:53:42]   gap set + Europe index level at 09:25 ET              auc=0.829 r2=0.537
+[01:54:04]   gap set Benchmark: S&P futures at 09:25 ET            auc=0.986 r2=0.932
+[01:54:26]   gap set Benchmark + all international                 auc=0.984 r2=0.934
+[01:54:29] gap done
+[01:54:30]   vol HAR baseline: prior ranges + realized vol + VIX    Ridge            r2=0.364 gain=+0.000 p=1.000
+[01:54:49]   vol HAR baseline: prior ranges + realized vol + VIX    GBM-Reg (HistGB) r2=0.365 gain=+0.003 p=0.396
+[01:54:49]   vol + |Asia| overnight moves                           Ridge            r2=0.361 gain=-0.004 p=0.670
+[01:55:09]   vol + |Asia| overnight moves                           GBM-Reg (HistGB) r2=0.361 gain=-0.004 p=0.611
+[01:55:09]   vol + |Asia| + |Europe open|  [MAIN, ~04:00 ET]        Ridge            r2=0.360 gain=-0.006 p=0.675
+[01:55:29]   vol + |Asia| + |Europe open|  [MAIN, ~04:00 ET]        GBM-Reg (HistGB) r2=0.357 gain=-0.011 p=0.741
+[01:55:30]   vol + |Europe at 09:25 ET|                             Ridge            r2=0.366 gain=+0.004 p=0.416
+[01:55:50]   vol + |Europe at 09:25 ET|                             GBM-Reg (HistGB) r2=0.351 gain=-0.021 p=0.883
+[01:55:50]   vol + |U.S. opening gap| (known at 09:30)              Ridge            r2=0.374 gain=+0.016 p=0.124
+[01:56:08]   vol + |U.S. opening gap| (known at 09:30)              GBM-Reg (HistGB) r2=0.360 gain=-0.006 p=0.637
+[01:56:08]   vol International magnitudes only (no U.S. vol info)   Ridge            r2=0.064 gain=-0.471 p=1.000
+EXIT 143

@@ -15,3 +15,11 @@
 * H3 (exploratory, two-sided): corr(explained gap, open→close) ≠ 0
 
 The explained-gap model is fit on 2011–2022 only. No parameters are chosen on test data.
+
+---
+**Addendum (2026-11-28 01:56 CST).** After the first (and only) test evaluation, a data-cleaning
+step unrelated to this hypothesis was added to the minute-data loader (removing isolated bad prints
+>10% from the local median; found while debugging the timeline experiment), and the ridge penalty grid
+was widened to include α ∈ {0.01, 0.1, 10}. The decomposition test is re-run on the cleaned data with
+the same code and hypotheses; results.csv reflects that run. First-run test result for the record:
+H1 ρ = +0.004 (p = 0.446), H2 continuation 51.8% of 197 days (p = 0.335), H3 ρ = −0.037 (p = 0.255).

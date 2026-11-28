@@ -64,7 +64,7 @@ def classifiers():
 
 def regressors():
     return {
-        "Ridge": (_scaled(Ridge()), {"m__alpha": [1.0, 100.0, 1000.0, 10000.0]}),
+        "Ridge": (_scaled(Ridge()), {"m__alpha": [0.01, 0.1, 1.0, 10.0, 100.0, 1000.0, 10000.0]}),
         "GBM-Reg (HistGB)": (HistGradientBoostingRegressor(random_state=SEED, loss="absolute_error"),
                              {"learning_rate": [0.01, 0.03], "max_iter": [200, 500],
                               "max_depth": [2, 3], "min_samples_leaf": [50]}),

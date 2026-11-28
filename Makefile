@@ -14,9 +14,12 @@ data:                     ## daily (Yahoo) + minute (HistData) data -> data/
 test:
 	$(PY) -m pytest -q tests
 
-experiments:
+experiments:              ## task 1 (direction), tasks 2-3 (gap, vol), timeline, task 4
 	$(PY) -m src.run_experiments | tee results/run_log.txt
 	$(PY) -m src.europe_intraday > /dev/null
+	$(PY) -m src.tasks all
+	$(PY) -m src.timeline
+	$(PY) -m src.decomposition
 
 figures:
 	$(PY) -m src.plots

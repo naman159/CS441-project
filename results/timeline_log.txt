@@ -1,0 +1,33 @@
+[02:10:14]   timeline levels dax
+[02:10:19]   timeline levels cac
+[02:10:26]   timeline levels ftse
+[02:10:29]   16:00 International markets     gap_auc=0.511 r2=0.002 oc_auc=0.514
+[02:10:33]   16:00 S&P futures (benchmark)   gap_auc=0.500 r2=0.000 oc_auc=0.500
+[02:10:36]   16:00 Combined                  gap_auc=0.511 r2=0.002 oc_auc=0.514
+[02:10:40]   20:00 International markets     gap_auc=0.511 r2=0.002 oc_auc=0.514
+[02:10:43]   20:00 S&P futures (benchmark)   gap_auc=0.675 r2=0.165 oc_auc=0.497
+[02:10:47]   20:00 Combined                  gap_auc=0.664 r2=0.158 oc_auc=0.507
+[02:10:50]   00:00 International markets     gap_auc=0.511 r2=0.002 oc_auc=0.514
+[02:10:54]   00:00 S&P futures (benchmark)   gap_auc=0.786 r2=0.430 oc_auc=0.495
+[02:10:57]   00:00 Combined                  gap_auc=0.778 r2=0.424 oc_auc=0.502
+[02:11:00]   02:00 International markets     gap_auc=0.511 r2=0.002 oc_auc=0.514
+[02:11:04]   02:00 S&P futures (benchmark)   gap_auc=0.795 r2=0.459 oc_auc=0.491
+[02:11:07]   02:00 Combined                  gap_auc=0.788 r2=0.456 oc_auc=0.498
+[02:11:11]   03:30 International markets     gap_auc=0.655 r2=0.138 oc_auc=0.505
+[02:11:14]   03:30 S&P futures (benchmark)   gap_auc=0.827 r2=0.546 oc_auc=0.497
+[02:11:18]   03:30 Combined                  gap_auc=0.825 r2=0.538 oc_auc=0.510
+[02:11:21]   05:00 International markets     gap_auc=0.742 r2=0.217 oc_auc=0.494
+[02:11:25]   05:00 S&P futures (benchmark)   gap_auc=0.866 r2=0.652 oc_auc=0.493
+[02:11:28]   05:00 Combined                  gap_auc=0.860 r2=0.586 oc_auc=0.499
+[02:11:32]   07:00 International markets     gap_auc=0.756 r2=0.242 oc_auc=0.498
+[02:11:35]   07:00 S&P futures (benchmark)   gap_auc=0.895 r2=0.715 oc_auc=0.476
+[02:11:39]   07:00 Combined                  gap_auc=0.893 r2=0.648 oc_auc=0.497
+[02:11:42]   08:30 International markets     gap_auc=0.774 r2=0.267 oc_auc=0.502
+[02:11:46]   08:30 S&P futures (benchmark)   gap_auc=0.944 r2=0.828 oc_auc=0.489
+[02:11:49]   08:30 Combined                  gap_auc=0.940 r2=0.743 oc_auc=0.502
+[02:11:53]   09:25 International markets     gap_auc=0.791 r2=0.293 oc_auc=0.506
+[02:11:56]   09:25 S&P futures (benchmark)   gap_auc=0.986 r2=0.931 oc_auc=0.494
+[02:12:00]   09:25 Combined                  gap_auc=0.985 r2=0.934 oc_auc=0.509
+[02:12:00] timeline done
+figures -> /Users/naman/Desktop/gitprojs/cs441-final/results/figures
+EXIT 0

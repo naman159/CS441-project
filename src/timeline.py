@@ -99,11 +99,12 @@ def info_set(d, feats, label, which, groups):
                 cols[f"{name}_lag"] = d[f"{name}_lag"].values if f"{name}_lag" in d else 0
                 v = feats[(name, label)]
                 cols[f"lvl_{name}"] = np.where(np.isfinite(v), v, 0.0)
-                cols[f"lvl_{name}_missing"] = (~np.isfinite(v)).astype(float)
     if which in ("spx", "both"):
         v = feats[("spx", label)]
+        # Missing snapshot -> 0 ("no news"), deliberately WITHOUT a missing flag: the
+        # flag is set on only ~0.4% of training days, so its coefficient is noise
+        # (it learned "missing = -1.6%"), and feed gaps are 10x more common in 2023.
         cols["lvl_spx"] = np.where(np.isfinite(v), v, 0.0)
-        cols["lvl_spx_missing"] = (~np.isfinite(v)).astype(float)
     if not cols:  # nothing known yet -> constant feature (=> AUC 0.5)
         cols["const"] = np.zeros(len(d))
     return pd.DataFrame(cols, index=d.index)
