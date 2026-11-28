@@ -1,0 +1,39 @@
+[00:03:20] train n=3272 test n=980  main feature set: All intl + prior-day U.S. (23 cols)
+[00:03:39] Classifiers (main feature set):
+[00:03:45]   LogReg             cv_auc=0.505 test_auc=0.500 acc=0.530 (6s)
+[00:03:51]   KNN                cv_auc=0.510 test_auc=0.475 acc=0.521 (6s)
+[00:04:01]   SVM-RBF            cv_auc=0.502 test_auc=0.485 acc=0.540 (10s)
+[00:04:28]   RandomForest       cv_auc=0.513 test_auc=0.494 acc=0.536 (27s)
+[00:04:54]   GBM (HistGB)       cv_auc=0.518 test_auc=0.493 acc=0.522 (26s)
+[00:05:39] Ablations:
+[00:05:45]   Asia only                        LogReg          test_auc=0.503 p=0.415
+[00:06:17]   Asia only                        GBM (HistGB)    test_auc=0.471 p=0.943
+[00:06:23]   Europe only (open gap + lag)     LogReg          test_auc=0.485 p=0.794
+[00:06:53]   Europe only (open gap + lag)     GBM (HistGB)    test_auc=0.495 p=0.625
+[00:06:59]   All international                LogReg          test_auc=0.496 p=0.557
+[00:07:26]   All international                GBM (HistGB)    test_auc=0.479 p=0.877
+[00:07:31]   All intl + prior-day U.S.        LogReg          test_auc=0.500 p=0.464
+[00:08:19]   All intl + prior-day U.S.        GBM (HistGB)    test_auc=0.493 p=0.657
+[00:08:24]   Prior-day U.S. only              LogReg          test_auc=0.512 p=0.256
+[00:09:08]   Prior-day U.S. only              GBM (HistGB)    test_auc=0.516 p=0.179
+[00:09:14]   U.S. opening gap only            LogReg          test_auc=0.482 p=0.829
+[00:09:45]   U.S. opening gap only            GBM (HistGB)    test_auc=0.494 p=0.644
+[00:09:51]   All intl + U.S. + opening gap    LogReg          test_auc=0.502 p=0.448
+[00:10:40]   All intl + U.S. + opening gap    GBM (HistGB)    test_auc=0.476 p=0.911
+[00:10:40] Regression variant:
+[00:10:41]   Ridge: oos_r2=0.0016
+[00:11:20]   GBM-Reg (HistGB): oos_r2=0.0024
+[00:11:20] Walk-forward (2015-present):
+[00:11:34]   walk-forward 2015 done
+[00:11:49]   walk-forward 2016 done
+[00:12:01]   walk-forward 2017 done
+[00:12:19]   walk-forward 2018 done
+[00:12:36]   walk-forward 2019 done
+[00:12:53]   walk-forward 2020 done
+[00:13:10]   walk-forward 2021 done
+[00:13:31]   walk-forward 2022 done
+[00:13:50]   walk-forward 2023 done
+[00:14:12]   walk-forward 2024 done
+[00:14:32]   walk-forward 2025 done
+[00:14:52]   walk-forward 2026 done
+[00:15:08] Done. See results/summary.md
