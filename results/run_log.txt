@@ -1,39 +1,45 @@
-[00:03:20] train n=3272 test n=980  main feature set: All intl + prior-day U.S. (23 cols)
-[00:03:39] Classifiers (main feature set):
-[00:03:45]   LogReg             cv_auc=0.505 test_auc=0.500 acc=0.530 (6s)
-[00:03:51]   KNN                cv_auc=0.510 test_auc=0.475 acc=0.521 (6s)
-[00:04:01]   SVM-RBF            cv_auc=0.502 test_auc=0.485 acc=0.540 (10s)
-[00:04:28]   RandomForest       cv_auc=0.513 test_auc=0.494 acc=0.536 (27s)
-[00:04:54]   GBM (HistGB)       cv_auc=0.518 test_auc=0.493 acc=0.522 (26s)
-[00:05:39] Ablations:
-[00:05:45]   Asia only                        LogReg          test_auc=0.503 p=0.415
-[00:06:17]   Asia only                        GBM (HistGB)    test_auc=0.471 p=0.943
-[00:06:23]   Europe only (open gap + lag)     LogReg          test_auc=0.485 p=0.794
-[00:06:53]   Europe only (open gap + lag)     GBM (HistGB)    test_auc=0.495 p=0.625
-[00:06:59]   All international                LogReg          test_auc=0.496 p=0.557
-[00:07:26]   All international                GBM (HistGB)    test_auc=0.479 p=0.877
-[00:07:31]   All intl + prior-day U.S.        LogReg          test_auc=0.500 p=0.464
-[00:08:19]   All intl + prior-day U.S.        GBM (HistGB)    test_auc=0.493 p=0.657
-[00:08:24]   Prior-day U.S. only              LogReg          test_auc=0.512 p=0.256
-[00:09:08]   Prior-day U.S. only              GBM (HistGB)    test_auc=0.516 p=0.179
-[00:09:14]   U.S. opening gap only            LogReg          test_auc=0.482 p=0.829
-[00:09:45]   U.S. opening gap only            GBM (HistGB)    test_auc=0.494 p=0.644
-[00:09:51]   All intl + U.S. + opening gap    LogReg          test_auc=0.502 p=0.448
-[00:10:40]   All intl + U.S. + opening gap    GBM (HistGB)    test_auc=0.476 p=0.911
-[00:10:40] Regression variant:
-[00:10:41]   Ridge: oos_r2=0.0016
-[00:11:20]   GBM-Reg (HistGB): oos_r2=0.0024
-[00:11:20] Walk-forward (2015-present):
-[00:11:34]   walk-forward 2015 done
-[00:11:49]   walk-forward 2016 done
-[00:12:01]   walk-forward 2017 done
-[00:12:19]   walk-forward 2018 done
-[00:12:36]   walk-forward 2019 done
-[00:12:53]   walk-forward 2020 done
-[00:13:10]   walk-forward 2021 done
-[00:13:31]   walk-forward 2022 done
-[00:13:50]   walk-forward 2023 done
-[00:14:12]   walk-forward 2024 done
-[00:14:32]   walk-forward 2025 done
-[00:14:52]   walk-forward 2026 done
-[00:15:08] Done. See results/summary.md
+[01:01:01] train n=3020 test n=971  main feature set: All intl + prior-day U.S. (spec) (25 cols)
+[01:01:20] Classifiers (main feature set):
+[01:01:26]   LogReg             cv_auc=0.497 test_auc=0.511 acc=0.539 (6s)
+[01:01:31]   KNN                cv_auc=0.512 test_auc=0.478 acc=0.518 (5s)
+[01:01:39]   SVM-RBF            cv_auc=0.498 test_auc=0.486 acc=0.524 (8s)
+[01:02:10]   RandomForest       cv_auc=0.507 test_auc=0.477 acc=0.525 (31s)
+[01:02:49]   GBM (HistGB)       cv_auc=0.505 test_auc=0.499 acc=0.529 (40s)
+[01:03:38] Ablations:
+[01:03:44]   Asia only                        LogReg          test_auc=0.502 p=0.462
+[01:04:12]   Asia only                        GBM (HistGB)    test_auc=0.486 p=0.773
+[01:04:18]   Europe open gap only (daily data) LogReg          test_auc=0.482 p=0.844
+[01:04:56]   Europe open gap only (daily data) GBM (HistGB)    test_auc=0.480 p=0.856
+[01:05:02]   Europe pre-open to 09:25 ET      LogReg          test_auc=0.495 p=0.598
+[01:05:38]   Europe pre-open to 09:25 ET      GBM (HistGB)    test_auc=0.484 p=0.794
+[01:05:44]   All international                LogReg          test_auc=0.506 p=0.360
+[01:06:19]   All international                GBM (HistGB)    test_auc=0.480 p=0.850
+[01:06:25]   All intl + prior-day U.S. (spec) LogReg          test_auc=0.511 p=0.271
+[01:06:57]   All intl + prior-day U.S. (spec) GBM (HistGB)    test_auc=0.499 p=0.522
+[01:07:03]   Spec + Asian futures + EU overnight LogReg          test_auc=0.522 p=0.116
+[01:07:32]   Spec + Asian futures + EU overnight GBM (HistGB)    test_auc=0.505 p=0.382
+[01:07:37]   Prior-day U.S. only              LogReg          test_auc=0.513 p=0.227
+[01:08:05]   Prior-day U.S. only              GBM (HistGB)    test_auc=0.523 p=0.105
+[01:08:11]   U.S. pre-market (S&P futures) only LogReg          test_auc=0.492 p=0.668
+[01:08:51]   U.S. pre-market (S&P futures) only GBM (HistGB)    test_auc=0.505 p=0.392
+[01:08:57]   Everything (+ futures, U.S. pre-market, gap) LogReg          test_auc=0.519 p=0.148
+[01:09:42]   Everything (+ futures, U.S. pre-market, gap) GBM (HistGB)    test_auc=0.490 p=0.695
+[01:09:42] Regression variant:
+[01:09:43]   Ridge: oos_r2=0.0003
+[01:10:23]   GBM-Reg (HistGB): oos_r2=-0.0102
+[01:10:23] Walk-forward (2015-present):
+[01:10:33]   walk-forward 2015 done
+[01:10:50]   walk-forward 2016 done
+[01:11:01]   walk-forward 2017 done
+[01:11:12]   walk-forward 2018 done
+[01:11:36]   walk-forward 2019 done
+[01:11:58]   walk-forward 2020 done
+[01:12:16]   walk-forward 2021 done
+[01:12:33]   walk-forward 2022 done
+[01:12:51]   walk-forward 2023 done
+[01:13:12]   walk-forward 2024 done
+[01:13:32]   walk-forward 2025 done
+[01:13:55]   walk-forward 2026 done
+[01:14:13] Done. See results/summary.md
+figures -> /Users/naman/Desktop/gitprojs/cs441-final/results/figures
+EXIT 0

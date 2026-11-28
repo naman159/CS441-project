@@ -104,3 +104,37 @@ def test_live_features_match_training_features():
         # spy_gap needs today's open, which live mode cannot know
         cols = [c for c in feat if c != "spy_gap"]
         np.testing.assert_allclose(live[cols].astype(float).values, d.loc[t, cols].astype(float).values)
+
+
+def test_preopen_snapshot_never_reads_past_0925_et():
+    """HistData timestamps are fixed UTC-5; the snapshot must pick the bar that
+    starts at 09:24 ET (closes 09:25) in both winter (EST) and summer (EDT)."""
+    from src.histdata import _snapshot
+    rows = []
+    for day in ["2019-01-15", "2019-07-15"]:  # EST and EDT
+        for hhmm, px in [("09:20", 1.0), ("09:24", 2.0), ("09:25", 99.0), ("09:31", 99.0)]:
+            t = pd.Timestamp(f"{day} {hhmm}").tz_localize("America/New_York").tz_convert("UTC")
+            rows.append((t, px))
+    s = pd.Series([p for _, p in rows], index=pd.DatetimeIndex([t for t, _ in rows])).sort_index()
+    px, lag = _snapshot(s, pd.DatetimeIndex(["2019-01-15", "2019-07-15"]), "America/New_York", "09:24")
+    assert list(px) == [2.0, 2.0]
+    # A stale feed (last bar > 30 min before 09:24) must yield NaN, not an old price.
+    stale = s[s.index.tz_convert("America/New_York").strftime("%H:%M") == "09:31"]
+    px2, _ = _snapshot(stale, pd.DatetimeIndex(["2019-01-15"]), "America/New_York", "09:24")
+    assert np.isnan(px2[0])
+
+
+def test_histdata_timezone_matches_spy_open():
+    """Regression test for the HistData timezone (docs say fixed EST; data is
+    New York local time). If the interpretation were off by an hour in summer,
+    S&P futures at 09:25 ET would stop tracking SPY's opening gap."""
+    from src.histdata import SNAP, load_snapshot
+    if not (SNAP / "spx.csv").exists():
+        pytest.skip("minute data not downloaded")
+    spy = load_daily("SPY")
+    gap = np.log(spy.Open / spy.Close.shift())
+    sn = load_snapshot("spx")
+    f = np.log(sn.p_pre / sn.p_us_cls.shift())
+    b = pd.concat([f, gap], axis=1, keys=["f", "g"], sort=True).dropna()
+    summer = b[b.index.month.isin([6, 7, 8])]
+    assert summer.f.corr(summer.g) > 0.95

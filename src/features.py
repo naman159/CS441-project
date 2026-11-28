@@ -89,6 +89,50 @@ def us_features(spy: pd.DataFrame, vix: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
+# Minute-data (HistData) features: prefixes chosen so the rules above never match them.
+PRE_EU = ["dax", "cac", "ftse"]          # proposal: pre-U.S.-open FTSE, DAX, CAC
+PRE_ASIA_FUT = ["nikkei"]   # futures trade on after the cash close (HSI CFD data only starts mid-2013)
+
+
+def preopen_features(T: pd.DatetimeIndex, P: pd.DatetimeIndex) -> pd.DataFrame:
+    """Levels observed by 09:25 ET on T from HistData minute bars.
+
+      pre_<eu>   log(level@09:25 ET on T / level at the previous European cash close)
+                 -> the proposal's "pre-U.S.-open return" of FTSE/DAX/CAC
+      on_<eu>    log(level@09:25 ET on T / level@16:00 ET on P)  (same window as the SPY gap)
+      fut_<asia> log(level@09:25 ET on T / level@16:00 ET on P)  (Asian futures, overnight)
+      pre_spx    log(S&P futures@09:25 ET on T / @16:00 ET on P)  (U.S. pre-market)
+    Missing snapshots (holidays, feed gaps) become 0 with a `*_missing` flag.
+    """
+    from .histdata import SNAP, load_snapshot
+    out = pd.DataFrame(index=T)
+    if not (SNAP / "dax.csv").exists():
+        return out  # minute data not downloaded: these groups are simply empty
+
+    def at(series, dates):
+        return series.reindex(dates).values
+
+    for name in PRE_EU + PRE_ASIA_FUT + ["spx"]:
+        sn = load_snapshot(name)
+        pre_T = at(sn["p_pre"], T)
+        us_P = at(sn["p_us_cls"], P)
+        cols = {}
+        if name in PRE_EU:
+            eu = sn["p_eu_cls"].dropna()
+            i = _asof_idx(eu.index, T, strict=True)       # last European close strictly before T
+            cols[f"pre_{name}"] = np.log(pre_T / _take(eu.values, i))
+            cols[f"on_{name}"] = np.log(pre_T / us_P)
+        elif name == "spx":
+            cols["pre_spx"] = np.log(pre_T / us_P)
+        else:
+            cols[f"fut_{name}"] = np.log(pre_T / us_P)
+        for c, v in cols.items():
+            miss = ~np.isfinite(v)
+            out[c] = np.where(miss, 0.0, v)
+            out[f"{c}_missing"] = miss.astype(float)
+    return out
+
+
 def feature_groups(columns) -> dict[str, list[str]]:
     asia = [m for m, (_, r, _) in C.MARKETS.items() if r == "asia"]
     eu = [m for m, (_, r, _) in C.MARKETS.items() if r == "europe"]
@@ -99,21 +143,33 @@ def feature_groups(columns) -> dict[str, list[str]]:
         "europe_lag": [c for c in columns if c.split("_")[0] in eu and c.endswith("_lag")],
         "us_lag": [c for c in columns if c.startswith(("spy_", "vix_")) and c != "spy_gap"],
         "us_gap": ["spy_gap"],
+        "europe_preopen": [c for c in columns if c.startswith("pre_") and c.split("_")[1] in PRE_EU],
+        "europe_overnight": [c for c in columns if c.startswith("on_")],
+        "asia_futures": [c for c in columns if c.startswith("fut_")],
+        "us_premarket": [c for c in columns if c.startswith("pre_spx")],
     }
     return g
 
 
-# Ablation ladder (proposal: Asia only, Europe only, all intl, all + U.S.)
+# Ablation ladder. The proposal's spec: Asia only, Europe only (pre-U.S.-open
+# returns), all international, all + prior-day U.S. The rest are extensions.
 ABLATIONS = {
-    "Asia only":                      ["asia"],
-    "Europe only (open gap + lag)":   ["europe_open", "europe_lag"],
-    "All international":              ["asia", "europe_open", "europe_lag"],
-    "All intl + prior-day U.S.":      ["asia", "europe_open", "europe_lag", "us_lag"],
-    "Prior-day U.S. only":            ["us_lag"],
-    "U.S. opening gap only":          ["us_gap"],
-    "All intl + U.S. + opening gap":  ["asia", "europe_open", "europe_lag", "us_lag", "us_gap"],
+    "Asia only":                           ["asia"],
+    "Europe open gap only (daily data)":   ["europe_open"],
+    "Europe pre-open to 09:25 ET":         ["europe_preopen"],
+    "All international":                   ["asia", "europe_preopen", "europe_lag"],
+    "All intl + prior-day U.S. (spec)":    ["asia", "europe_preopen", "europe_lag", "us_lag"],
+    "Spec + Asian futures + EU overnight": ["asia", "europe_preopen", "europe_lag", "us_lag",
+                                            "asia_futures", "europe_overnight"],
+    "Prior-day U.S. only":                 ["us_lag"],
+    "U.S. pre-market (S&P futures) only":  ["us_premarket"],
+    "Everything (+ futures, U.S. pre-market, gap)": [
+        "asia", "europe_open", "europe_preopen", "europe_lag", "us_lag", "asia_futures",
+        "europe_overnight", "us_premarket", "us_gap"],
 }
-MAIN_FEATURE_SET = "All intl + prior-day U.S."
+MAIN_FEATURE_SET = "All intl + prior-day U.S. (spec)"
+# Fallback when the minute data has not been downloaded.
+DAILY_ONLY_MAIN = ["asia", "europe_open", "europe_lag", "us_lag"]
 
 
 def cols_for(groups: dict, names: list[str]) -> list[str]:
@@ -129,6 +185,7 @@ def _features(spy: pd.DataFrame, vix: pd.DataFrame) -> pd.DataFrame:
         df = load_daily(ticker)
         fn = asia_features if region == "asia" else europe_features
         parts.append(fn(name, df, T, P, use_open))
+    parts.append(preopen_features(T, P))
     return pd.concat(parts, axis=1)
 
 
@@ -160,6 +217,10 @@ def build_dataset(today: pd.Timestamp | None = None) -> pd.DataFrame:
     X["target_ret"] = np.log(c / o)
     X["y"] = (c > o).astype(int)
     X = X.loc[X.index >= C.SAMPLE_START]
+    pre = [c for c in X.columns if c.startswith("pre_") and c.endswith("_missing")]
+    if pre:  # stop where the (monthly-updated) minute data stops
+        from .histdata import load_snapshot
+        X = X.loc[: load_snapshot("dax").index.max()]
     X = X.replace([np.inf, -np.inf], np.nan).dropna()
     X.index.name = "Date"
     return X

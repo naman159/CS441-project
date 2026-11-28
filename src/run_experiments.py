@@ -37,7 +37,7 @@ def data_audit(d):
     lab_gspc = gspc.loc[idx, "Close"] > gspc.loc[idx, "Open"]
     stale = (gspc["Open"].round(2) == gspc["Close"].shift().round(2))
     rows = []
-    for yr in range(2010, d.index[-1].year + 1):
+    for yr in range(d.index[0].year, d.index[-1].year + 1):
         m = idx.year == yr
         rows.append({"year": yr,
                      "gspc_stale_open_pct": 100 * stale[stale.index.year == yr].mean(),
@@ -87,6 +87,8 @@ def run_ablations(tr, te, groups, majority_pred):
     keep = {k: v for k, v in ests.items() if k == "LogReg" or k.startswith("GBM")}
     rows = []
     for ab_name, gnames in F.ABLATIONS.items():
+        if any(not groups[g] for g in gnames):
+            continue  # needs minute data that is not available
         cols = F.cols_for(groups, gnames)
         for mname, (est, grid) in keep.items():
             params, cv_auc, _ = M.tune(est, grid, tr[cols].values, tr["y"].values)
@@ -142,7 +144,11 @@ def main(quick=False):
     d.to_parquet(C.PROCESSED)
     tr, te = F.split(d)
     groups = F.feature_groups(d.columns)
-    cols = F.cols_for(groups, F.ABLATIONS[F.MAIN_FEATURE_SET])
+    main_groups = F.ABLATIONS[F.MAIN_FEATURE_SET]
+    if not groups["europe_preopen"]:
+        log("Minute data missing (run `python -m src.histdata`): using daily-only feature set")
+        main_groups = F.DAILY_ONLY_MAIN
+    cols = F.cols_for(groups, main_groups)
     log(f"train n={len(tr)} test n={len(te)}  main feature set: {F.MAIN_FEATURE_SET} ({len(cols)} cols)")
 
     audit, ftse_stale, closed = data_audit(d)
@@ -267,6 +273,12 @@ def write_summary(d, tr, te, cols, audit, ftse_stale, closed, baselines, clf, co
     if wf_summary is not None:
         L += ["\n## Walk-forward (yearly refits, 2015–present, tuned on past only)\n",
               fmt_table(wf_summary)]
+    hv = C.RESULTS_DIR / "histdata_validation.csv"
+    if hv.exists():
+        L += ["\n## Minute data (HistData CFDs) validation\n",
+              "Level vs Yahoo cash index, return correlation at the European close, and the "
+              "timezone check (S&P CFD 09:25 ET vs SPY opening gap, summer vs winter):\n",
+              fmt_table(pd.read_csv(hv, index_col=0))]
     L += ["\n## Data audit\n",
           f"^FTSE Yahoo open equals the previous close on {100*ftse_stale:.1f}% of days → FTSE used lagged only.\n",
           f"Share of U.S. days each foreign market was closed (%): {closed}\n",

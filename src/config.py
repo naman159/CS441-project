@@ -25,11 +25,11 @@ RESULTS_DIR = ROOT / "results"
 FIG_DIR = RESULTS_DIR / "figures"
 
 DOWNLOAD_START = "2008-01-01"  # extra history for look-back features
-SAMPLE_START = "2010-01-01"
+SAMPLE_START = "2011-01-01"   # first full year of HistData minute data (starts 2010-11-15)
 
 # Chronological splits. Hyper-parameters are tuned with expanding-window CV
 # inside TRAIN_END; the test block is touched exactly once.
-TRAIN_END = "2022-12-31"       # 2010-2022: train + validation (CV)
+TRAIN_END = "2022-12-31"       # 2011-2022: train + validation (CV)
 TEST_START = "2023-01-01"      # 2023-present: held-out test
 
 # Label source. ^GSPC's Yahoo "Open" equals the prior close on 9-26% of days in

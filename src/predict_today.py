@@ -21,7 +21,25 @@ from . import models as M
 from .data import download_daily
 
 GROUP_LABEL = {"asia": "Asia (overnight)", "europe_open": "Europe (open gap)",
+               "europe_preopen": "Europe (to 09:25 ET)",
                "europe_lag": "Europe (yesterday)", "us_lag": "U.S. (yesterday / VIX)"}
+
+
+def _live_pre(name, today):
+    """log(cash index at last 1-min bar starting <= 09:24 ET today / previous close)."""
+    import yfinance as yf
+    from .data import load_daily
+    ticker = C.MARKETS[name][0]
+    m = yf.download(ticker, period="5d", interval="1m", progress=False, multi_level_index=False)
+    if m.empty:
+        return None
+    idx = m.index.tz_convert("America/New_York")
+    ok = (idx.tz_localize(None).normalize() == today) & ((idx.hour * 60 + idx.minute) <= 9 * 60 + 24)
+    if not ok.any():
+        return None
+    daily = load_daily(ticker)
+    prev = daily.loc[daily.index < today, "Close"]
+    return float(np.log(m.loc[ok, "Close"].iloc[-1] / prev.iloc[-1]))
 
 
 def main(date=None, refresh=True):
@@ -30,7 +48,7 @@ def main(date=None, refresh=True):
         download_daily(refresh=True)
     d = F.build_dataset(today)                     # labelled history strictly before today
     groups = F.feature_groups(d.columns)
-    names = F.ABLATIONS[F.MAIN_FEATURE_SET]
+    names = F.ABLATIONS[F.MAIN_FEATURE_SET] if groups["europe_preopen"] else F.DAILY_ONLY_MAIN
     cols = F.cols_for(groups, names)
 
     est, grid = M.classifiers()["LogReg"]
@@ -38,6 +56,14 @@ def main(date=None, refresh=True):
     model = M.fit(est, params, d[cols].values, d["y"].values)
 
     x = F.live_features(today)[cols].astype(float)
+    # HistData publishes monthly, so on a live morning the 09:25 ET European
+    # levels come from Yahoo 1-minute bars of the cash indices instead.
+    for name in F.PRE_EU:
+        c = f"pre_{name}"
+        if c in x and x.get(f"{c}_missing", 0) == 1:
+            v = _live_pre(name, today)
+            if v is not None:
+                x[c], x[f"{c}_missing"] = v, 0.0
     if x.isna().any():
         raise SystemExit(f"Missing inputs for {today.date()}: {list(x[x.isna()].index)}")
     p = model.predict_proba(x.values[None, :])[0, 1]
