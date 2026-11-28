@@ -42,6 +42,36 @@ def _live_pre(name, today):
     return float(np.log(m.loc[ok, "Close"].iloc[-1] / prev.iloc[-1]))
 
 
+def gap_nowcast(d, x_all, groups, today):
+    """Task 2 (the part that works): nowcast the U.S. opening gap and attribute
+    it to markets. Uses Europe's 09:25 level when available, else the 04:00 ET
+    cash-only set (test AUC 0.83 vs 0.73 in REPORT.md)."""
+    names = ["asia", "europe_open", "europe_lag", "us_lag"]
+    pre = groups["europe_preopen"]
+    if pre and all(x_all.get(f"pre_{n}_missing", 1) == 0 for n in F.PRE_EU):
+        names = names + ["europe_preopen"]
+    cols = F.cols_for(groups, names)
+    y_cls, y_reg = (d["spy_gap"] > 0).astype(int).values, d["spy_gap"].values
+    est, grid = M.classifiers()["LogReg"]
+    clf = M.fit(est, M.tune(est, grid, d[cols].values, y_cls)[0], d[cols].values, y_cls)
+    est, grid = M.regressors()["Ridge"]
+    reg = M.fit(est, M.tune(est, grid, d[cols].values, y_reg, task="reg")[0], d[cols].values, y_reg)
+    x = x_all[cols].values[None, :]
+    p_up, g_hat = clf.predict_proba(x)[0, 1], reg.predict(x)[0]
+    sc, r = reg.named_steps["sc"], reg.named_steps["m"]
+    contrib = pd.Series(r.coef_ * (x[0] - sc.mean_) / sc.scale_, index=cols)
+    label = {**GROUP_LABEL, "europe_preopen": "Europe (to 09:25 ET)"}
+    print(f"\nU.S. opening-gap nowcast for {today:%a %Y-%m-%d}  "
+          f"({'with' if 'europe_preopen' in names else 'without'} Europe at 09:25 ET)")
+    print(f"  Expected S&P open vs. yesterday's close: {100 * g_hat:+.2f}%   P(gap up) = {p_up:.2f}")
+    print("  What is moving it (contribution, % of index):")
+    for k in sorted(names, key=lambda k: -abs(contrib[groups[k]].sum())):
+        v = 100 * contrib[groups[k]].sum()
+        bar = ("+" if v > 0 else "-") * min(25, int(abs(v) * 50))
+        print(f"    {label[k]:26s} {v:+.2f}%  {bar}")
+    return p_up, g_hat
+
+
 def main(date=None, refresh=True):
     today = pd.Timestamp(date or pd.Timestamp.now(tz="America/New_York").date())
     if refresh:
@@ -55,15 +85,17 @@ def main(date=None, refresh=True):
     params, cv_auc, _ = M.tune(est, grid, d[cols].values, d["y"].values)
     model = M.fit(est, params, d[cols].values, d["y"].values)
 
-    x = F.live_features(today)[cols].astype(float)
+    x_all = F.live_features(today).astype(float)
     # HistData publishes monthly, so on a live morning the 09:25 ET European
     # levels come from Yahoo 1-minute bars of the cash indices instead.
     for name in F.PRE_EU:
         c = f"pre_{name}"
-        if c in x and x.get(f"{c}_missing", 0) == 1:
+        if c in x_all and x_all.get(f"{c}_missing", 0) == 1:
             v = _live_pre(name, today)
             if v is not None:
-                x[c], x[f"{c}_missing"] = v, 0.0
+                x_all[c], x_all[f"{c}_missing"] = v, 0.0
+    gap_nowcast(d, x_all, groups, today)
+    x = x_all[cols]
     if x.isna().any():
         raise SystemExit(f"Missing inputs for {today.date()}: {list(x[x.isna()].index)}")
     p = model.predict_proba(x.values[None, :])[0, 1]

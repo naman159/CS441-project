@@ -27,7 +27,7 @@ make test         # leakage / alignment / timezone tests
 make experiments  # everything -> results/ (~20 min)
 make figures      # results/figures/*.png
 make predict      # the morning app (run 04:00-09:30 ET)
-.venv/bin/python -m src.predict_today --date 2025-04-09 --no-refresh   # replay a past morning
+.venv/bin/python -m src.predict_today --date 2025-04-09 --no-refresh   # replay a past morning: gap nowcast + market attribution, then direction
 ```
 
 LightGBM/XGBoost need the OpenMP runtime (`brew install libomp` on macOS). If
