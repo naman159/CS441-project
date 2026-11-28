@@ -126,5 +126,102 @@ def main():
     print("figures ->", C.FIG_DIR)
 
 
-if __name__ == "__main__":
+
+
+# ----------------------------------------------------------------- follow-up tasks
+def timeline():
+    p = C.RESULTS_DIR / "timeline" / "curve.csv"
+    if not p.exists():
+        return
+    r = pd.read_csv(p)
+    order = list(dict.fromkeys(r.time_et))
+    x = np.arange(len(order))
+    fig, axes = plt.subplots(1, 2, figsize=(10, 3.6), sharey=True)
+    for ax, (col, title) in zip(axes, [("gap", "U.S. opening gap (open vs. prior close)"),
+                                       ("oc", "U.S. open → close (original task)")]):
+        for info, color in [("International markets", BLUE), ("S&P futures (benchmark)", INK2),
+                            ("Combined", ORANGE)]:
+            s = r[r["info"] == info].set_index("time_et").loc[order]
+            ax.fill_between(x, s[f"{col}_auc_lo"], s[f"{col}_auc_hi"], color=color, alpha=0.12, lw=0)
+            ax.plot(x, s[f"{col}_auc"], color=color, lw=2, marker="o", ms=4, mec="white", mew=1, label=info,
+                    ls="--" if "benchmark" in info else "-")
+        _ref(ax, y=0.5)
+        ax.set_xticks(x, order)
+        ax.set_xlabel("Clock time (ET) at which the prediction is made")
+        ax.set_title(title, fontsize=10)
+    axes[0].set_ylabel("Test AUC (2023–2026), 95% CI")
+    axes[0].legend(loc="upper left")
+    fig.suptitle("Overnight information predicts the U.S. open, not what happens after it",
+                 x=0.06, ha="left", fontweight="bold", fontsize=11)
+    fig.savefig(C.FIG_DIR / "information_timeline.png"); plt.close(fig)
+
+
+def gap_sets():
+    p = C.RESULTS_DIR / "gap" / "information_sets.csv"
+    if not p.exists():
+        return
+    a = pd.read_csv(p)
+    a = a[a.model == "LogReg"].iloc[::-1]
+    fig, ax = plt.subplots(figsize=(6.8, 0.45 * len(a) + 1.2))
+    y = np.arange(len(a))
+    colors = [INK2 if "Benchmark" in f else BLUE for f in a.feature_set]
+    ax.hlines(y, a.auc_lo, a.auc_hi, color=colors, lw=2)
+    ax.scatter(a.auc, y, s=40, c=colors, edgecolor="white", linewidth=1.5, zorder=3)
+    for yi, (auc, acc) in enumerate(zip(a.auc, a.accuracy)):
+        ax.annotate(f"acc {acc:.0%}", (a.auc_hi.iloc[yi], yi), xytext=(6, 0), textcoords="offset points",
+                    va="center", color=INK2, fontsize=8)
+    _ref(ax, x=0.5)
+    ax.set_yticks(y, a.feature_set)
+    ax.set_xlabel("Test AUC for gap direction (LogReg), 95% CI")
+    ax.set_title("Predicting the U.S. opening gap from what is known overnight")
+    ax.grid(axis="y", visible=False)
+    ax.set_xlim(0.45, 1.02)
+    fig.savefig(C.FIG_DIR / "gap_information_sets.png"); plt.close(fig)
+
+
+def vol_sets():
+    p = C.RESULTS_DIR / "vol" / "results.csv"
+    if not p.exists():
+        return
+    a = pd.read_csv(p)
+    a = a[a.model == "Ridge"].iloc[::-1]
+    fig, ax = plt.subplots(figsize=(6.8, 0.45 * len(a) + 1.2))
+    y = np.arange(len(a))
+    ax.barh(y, a.oos_r2, color=BLUE, height=0.55)
+    for yi, (r2, pv) in enumerate(zip(a.oos_r2, a.p_not_better_than_HAR)):
+        ax.annotate(f"R² {r2:.3f}" + ("" if "HAR baseline" in a.feature_set.iloc[yi] else f"  (p vs HAR {pv:.3f})"),
+                    (max(r2, 0), yi), xytext=(4, 0), textcoords="offset points", va="center", color=INK2, fontsize=8)
+    ax.set_yticks(y, a.feature_set)
+    ax.set_xlabel("Out-of-sample R², log intraday range (test 2023–2026, ridge)")
+    ax.set_title("Predicting how big the U.S. day will be")
+    ax.grid(axis="y", visible=False)
+    ax.set_xlim(min(0, a.oos_r2.min()) - 0.02, a.oos_r2.max() * 1.45)
+    fig.savefig(C.FIG_DIR / "vol_information_sets.png"); plt.close(fig)
+
+
+def task_walk_forward():
+    pg, pv = C.RESULTS_DIR / "gap" / "walk_forward_by_year.csv", C.RESULTS_DIR / "vol" / "walk_forward_by_year.csv"
+    if not (pg.exists() and pv.exists()):
+        return
+    g, v = pd.read_csv(pg), pd.read_csv(pv)
+    fig, axes = plt.subplots(1, 2, figsize=(10, 3.2))
+    axes[0].plot(g.year, g.auc, color=BLUE, marker="o", ms=5, mec="white", mew=1.5)
+    _ref(axes[0], y=0.5)
+    axes[0].set_title("Gap direction: walk-forward AUC (main set)", fontsize=10)
+    axes[0].set_ylabel("AUC")
+    axes[1].plot(v.year, v.r2_har, color=INK2, marker="o", ms=5, mec="white", mew=1.5, ls="--", label="HAR baseline")
+    axes[1].plot(v.year, v.r2_main, color=BLUE, marker="o", ms=5, mec="white", mew=1.5, label="+ international magnitudes")
+    _ref(axes[1], y=0)
+    axes[1].set_title("Intraday range: walk-forward R²", fontsize=10)
+    axes[1].legend(loc="lower left")
+    fig.savefig(C.FIG_DIR / "tasks_walk_forward.png"); plt.close(fig)
+
+
+def main_all():
     main()
+    for f in (timeline, gap_sets, vol_sets, task_walk_forward):
+        f()
+
+
+if __name__ == "__main__":
+    main_all()

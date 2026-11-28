@@ -138,3 +138,20 @@ def test_histdata_timezone_matches_spy_open():
     b = pd.concat([f, gap], axis=1, keys=["f", "g"], sort=True).dropna()
     summer = b[b.index.month.isin([6, 7, 8])]
     assert summer.f.corr(summer.g) > 0.95
+
+
+def test_timeline_respects_availability():
+    """At each overnight clock time, only markets already closed/open may appear."""
+    from src import timeline as TL
+    d = F.build_dataset()
+    groups = F.feature_groups(d.columns)
+    fake = {(n, lab): np.zeros(len(d)) for n in TL.EU + ["spx"] for lab, _, _ in TL.TIMES}
+    for label, _, _ in TL.TIMES:
+        cols = TL.info_set(d, fake, label, "intl", groups).columns
+        t = TL._order(label)
+        # Nikkei closes 15:30 JST since 11/2024 = 02:30 EDT: never usable before 03:30 ET
+        assert any(c.startswith("nikkei") for c in cols) == (t >= TL._order("03:30"))
+        # Hang Seng closes 16:00 HKT = 04:00 EDT: never usable before 05:00 ET
+        assert any(c.startswith("hangseng") for c in cols) == (t >= TL._order("05:00"))
+        assert any(c.startswith("lvl_") for c in cols) == (t >= TL._order(TL.EU_FROM))
+        assert not any(c.startswith("lvl_spx") for c in cols)   # benchmark never in "intl"
