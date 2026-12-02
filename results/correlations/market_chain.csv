@@ -1,0 +1,11 @@
+step,pair,2011–2022,r_2011–2022,2023–2026,r_2023–2026
+U.S. → Asia,S&P yesterday (session) → Nikkei (overnight),"+0.37 [+0.32, +0.42] *",0.3734978772156937,"+0.45 [+0.33, +0.55] *",0.4453519805953298
+U.S. → Asia,S&P yesterday (session) → Hang Seng (overnight),"+0.33 [+0.28, +0.37] *",0.32933388828313015,"+0.22 [+0.14, +0.29] *",0.22093400473894428
+U.S. → Europe open,S&P yesterday (close-close) → DAX open gap,"+0.21 [+0.08, +0.32] *",0.2110733420971824,"+0.43 [+0.25, +0.57] *",0.43361489119593405
+Asia → Europe open,Nikkei session → DAX open gap,"+0.45 [+0.40, +0.51] *",0.45105078835071694,"+0.46 [+0.34, +0.59] *",0.4641965780689517
+Asia → Europe open,Hang Seng session → DAX open gap,"+0.37 [+0.34, +0.41] *",0.37322977165833937,"+0.20 [+0.14, +0.26] *",0.20096362829132894
+Europe open → U.S. open,DAX open gap → S&P opening gap,"+0.56 [+0.48, +0.64] *",0.5612726759399908,"+0.38 [+0.25, +0.51] *",0.3815323562775301
+Europe morning → U.S. open,DAX to 09:25 ET → S&P opening gap,"+0.78 [+0.76, +0.80] *",0.7765512428922311,"+0.58 [+0.51, +0.67] *",0.5847216902347584
+(check) futures → U.S. open,S&P futures overnight → S&P opening gap,"+0.98 [+0.96, +0.99] *",0.9752684496711843,"+0.97 [+0.95, +0.98] *",0.9687576803604178
+U.S. open → U.S. session,S&P opening gap → S&P session (open-close),"+0.06 [-0.01, +0.12]",0.058747816770304266,"-0.08 [-0.14, +0.00]",-0.07999615942197033
+U.S. session ↔ Europe close (same afternoon),S&P session → DAX yesterday,"+0.23 [+0.18, +0.28] *",0.23265043026400514,"+0.08 [-0.06, +0.23]",0.07863126503957851

@@ -20,6 +20,8 @@ experiments:              ## task 1 (direction), tasks 2-3 (gap, vol), timeline,
 	$(PY) -m src.tasks all
 	$(PY) -m src.timeline
 	$(PY) -m src.decomposition
+	$(PY) -m src.correlations > /dev/null
+	$(PY) -m src.improve | tee results/improve_log.txt
 
 figures:
 	$(PY) -m src.plots

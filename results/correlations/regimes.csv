@@ -1,0 +1,7 @@
+pair,calm (VIX below median),stressed (VIX above median)
+DAX to 09:25 ET ~ S&P opening gap,"+0.67 [+0.64, +0.71] *","+0.77 [+0.73, +0.80] *"
+DAX open gap ~ S&P opening gap,"+0.46 [+0.41, +0.50] *","+0.54 [+0.45, +0.63] *"
+Nikkei (its own session) ~ S&P opening gap,"+0.30 [+0.25, +0.34] *","+0.36 [+0.31, +0.42] *"
+S&P yesterday (session) ~ Nikkei (overnight),"+0.32 [+0.28, +0.37] *","+0.42 [+0.35, +0.48] *"
+DAX to 09:25 ET ~ S&P session (open-close),"+0.00 [-0.04, +0.05]","-0.01 [-0.07, +0.06]"
+S&P opening gap ~ S&P session (open-close),"-0.00 [-0.05, +0.05]","+0.04 [-0.04, +0.11]"

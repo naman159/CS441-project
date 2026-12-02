@@ -130,6 +130,49 @@ residual days. We **wrote the hypotheses down before looking at the test set**
 example of a "significant" in-sample pattern that does not hold out of sample,
 the same regime instability seen in `figures/regime_correlations.png`.
 
+## How the markets move together (correlations)
+
+Full tables with 95% block-bootstrap CIs: `results/correlations/summary.md`.
+
+* **There is a clear chain around the clock.** The U.S. session moves Asia
+  the next morning (r = +0.37 for the Nikkei, 2011–22). Asia moves Europe's
+  open (Nikkei → DAX open gap, r = +0.45). Europe moves the U.S. open (DAX
+  open gap → S&P opening gap, r = +0.56; DAX at 09:25 ET → S&P gap, r = +0.78).
+* **The chain stops at the U.S. open.** Every overnight market has
+  essentially zero correlation with the U.S. *session* (open→close):
+  |r| ≤ 0.05 in 2011–22, and no 95% CI excludes zero on the 2023–26 test.
+  The same inputs correlate +0.2 to +0.5 with the full close→close day, but
+  only because that day includes the gap.
+* **The links are stable.** DAX at 09:25 ET vs. the S&P gap is between +0.52
+  and +0.86 in every year from 2011 to 2026. Correlations with the session
+  are small and flip sign from year to year.
+* **The links are stronger in stressed markets.** On days after VIX was
+  above its median, DAX at 09:25 ET correlates +0.77 with the S&P gap
+  (+0.67 when calm). Correlation with the session stays at 0 in both regimes.
+* **The links weakened recently.** Correlations with the U.S. gap are lower
+  in 2023–26 than in 2011–22, for example DAX at 09:25 ET +0.58 vs. +0.78.
+
+## Trying to improve the models (no improvement found)
+
+Details: `results/improve/summary.md`. We tried 35 candidates per target:
+5 feature recipes (regional averages, volatility-scaled moves, VIX-regime
+interactions, rolling-beta "time-varying correlation" features) × 7 models
+(L2/L1 logistic regression, a spline GAM-like logistic regression, shallow
+gradient boosting, random forest, MLP, and an ensemble). The winner was
+chosen by a yearly walk-forward inside 2011–2022 only. Only the winner and
+the baseline were then scored on the 2023–26 test, once.
+
+| Target | Baseline test AUC | Selected candidate | Its test AUC | p (gain > 0) |
+|---|---|---|---|---|
+| Open→close direction | 0.512 | regional + HistGB | 0.490 | 0.85 |
+| Opening gap (~04:00 ET) | 0.730 | vol-scaled + L1 LogReg | 0.729 | 0.50 |
+| Opening gap (+ 09:25 ET) | 0.829 | base + HistGB | 0.822 | 0.94 |
+
+In validation, the best candidates beat the baseline by only 0.003–0.03 AUC,
+and none of that gain held on test. The overnight signal is simple and close
+to linear, so plain logistic regression already captures it. The direction
+task remains null with every method.
+
 ## What we learn
 
 1. **Information moves across time zones into the U.S. opening price, not
