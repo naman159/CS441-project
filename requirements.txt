@@ -6,6 +6,7 @@ scipy>=1.13
 matplotlib>=3.8
 pyarrow>=15
 pytest>=8
+tabulate>=0.9
 # Optional (need the OpenMP runtime: `brew install libomp` on macOS).
 # If neither imports, the code falls back to sklearn's HistGradientBoosting.
 lightgbm>=4.3

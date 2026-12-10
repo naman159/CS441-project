@@ -18,7 +18,7 @@ import pandas as pd
 from . import config as C
 from . import features as F
 from . import models as M
-from .data import download_daily
+from .data import download_daily, load_daily
 
 GROUP_LABEL = {"asia": "Asia (overnight)", "europe_open": "Europe (open gap)",
                "europe_preopen": "Europe (to 09:25 ET)",
@@ -116,6 +116,12 @@ def main(date=None, refresh=True):
     closed = [c.replace("_closed", "") for c in cols if c.endswith("_closed") and x[c] == 1]
     if closed:
         print(f"  Closed / not yet open today: {', '.join(closed)}")
+    spy = load_daily(C.AUX_TICKERS["spy"])
+    if today in spy.index:  # replaying a past morning: show what actually happened
+        prev_close = spy.loc[spy.index < today, "Close"].iloc[-1]
+        o, c = spy.loc[today, "Open"], spy.loc[today, "Close"]
+        print(f"\n  Actual (SPY): opening gap {100 * np.log(o / prev_close):+.2f}%, "
+              f"open->close {100 * np.log(c / o):+.2f}%  ({'UP' if c > o else 'DOWN'})")
     print("\n  Caveat: on the 2023-2026 held-out test this model's AUC was ~0.50; treat the "
           "probability as\n  a description of overnight conditions, not a trading signal. "
           "See results/summary.md.")

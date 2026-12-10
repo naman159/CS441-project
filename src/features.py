@@ -221,6 +221,8 @@ def build_dataset(today: pd.Timestamp | None = None) -> pd.DataFrame:
     if pre:  # stop where the (monthly-updated) minute data stops
         from .histdata import load_snapshot
         X = X.loc[: load_snapshot("dax").index.max()]
+    if today is None:  # research runs use the frozen sample; the live app uses all history
+        X = X.loc[: C.SAMPLE_END]
     X = X.replace([np.inf, -np.inf], np.nan).dropna()
     X.index.name = "Date"
     return X

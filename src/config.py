@@ -30,7 +30,10 @@ SAMPLE_START = "2011-01-01"   # first full year of HistData minute data (starts 
 # Chronological splits. Hyper-parameters are tuned with expanding-window CV
 # inside TRAIN_END; the test block is touched exactly once.
 TRAIN_END = "2022-12-31"       # 2011-2022: train + validation (CV)
-TEST_START = "2023-01-01"      # 2023-present: held-out test
+TEST_START = "2023-01-01"      # held-out test: 2023-01-03 .. SAMPLE_END
+# Frozen end of the reported sample (last HistData month available when the
+# results were produced). Re-running `make data` later must not move it.
+SAMPLE_END = "2026-11-13"
 
 # Label source. ^GSPC's Yahoo "Open" equals the prior close on 9-26% of days in
 # 2011-2013 (stale open print), which would corrupt open-to-close labels.

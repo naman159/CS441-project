@@ -1,0 +1,92 @@
+
+U.S. opening-gap nowcast for Mon 2024-08-05  (with Europe at 09:25 ET)
+  Expected S&P open vs. yesterday's close: -1.75%   P(gap up) = 0.00
+  What is moving it (contribution, % of index):
+    Europe (to 09:25 ET)       -1.39%  -------------------------
+    Asia (overnight)           -0.61%  -------------------------
+    U.S. (yesterday / VIX)     +0.36%  +++++++++++++++++
+    Europe (yesterday)         -0.15%  -------
+    Europe (open gap)          +0.02%  +
+
+S&P 500 intraday direction for Mon 2024-08-05
+  P(close > open) = 0.409   ->  DOWN   (base rate in history: 0.544)
+
+  Contribution to log-odds by market group:
+    Asia (overnight)           -0.387  --------------------
+    Europe (to 09:25 ET)       -0.122  --------------------
+    U.S. (yesterday / VIX)     -0.027  -----
+    Europe (yesterday)         -0.011  --
+
+  Inputs (log returns, %):
+    nikkei_ret       -13.23
+    nikkei_oc        -11.38
+    hangseng_ret      -1.47
+    hangseng_oc       +0.13
+    shanghai_ret      -1.55
+    shanghai_oc       -1.00
+    pre_dax           -2.87
+    pre_dax_missing   +0.00
+    pre_cac           -2.17
+    pre_cac_missing   +0.00
+    pre_ftse          -2.69
+    pre_ftse_missing  +0.00
+    dax_lag           -2.36
+    cac_lag           -1.62
+    ftse_lag          -1.32
+    spy_oc_lag        -0.53
+    spy_cc_lag        -1.88
+    spy_cc5_lag       -2.14
+    spy_rv5           +1.37
+    spy_rv20          +1.05
+    vix_chg_lag      +22.97
+
+  Actual (SPY): opening gap -4.07%, open->close +1.12%  (UP)
+
+  Caveat: on the 2023-2026 held-out test this model's AUC was ~0.50; treat the probability as
+  a description of overnight conditions, not a trading signal. See results/summary.md.
+
+U.S. opening-gap nowcast for Wed 2025-04-09  (with Europe at 09:25 ET)
+  Expected S&P open vs. yesterday's close: -0.95%   P(gap up) = 0.06
+  What is moving it (contribution, % of index):
+    Europe (to 09:25 ET)       -1.56%  -------------------------
+    U.S. (yesterday / VIX)     +0.81%  +++++++++++++++++++++++++
+    Asia (overnight)           -0.20%  ----------
+    Europe (open gap)          -0.14%  -------
+    Europe (yesterday)         +0.13%  ++++++
+
+S&P 500 intraday direction for Wed 2025-04-09
+  P(close > open) = 0.530   ->  UP   (base rate in history: 0.545)
+
+  Contribution to log-odds by market group:
+    U.S. (yesterday / VIX)     +0.158  ++++++++++++++++++++
+    Europe (to 09:25 ET)       -0.139  --------------------
+    Asia (overnight)           -0.092  ------------------
+    Europe (yesterday)         +0.013  ++
+
+  Inputs (log returns, %):
+    nikkei_ret        -4.01
+    nikkei_oc         -2.54
+    hangseng_ret      +0.68
+    hangseng_oc       +3.87
+    shanghai_ret      +1.30
+    shanghai_oc       +2.44
+    pre_dax           -3.06
+    pre_dax_missing   +0.00
+    pre_cac           -3.24
+    pre_cac_missing   +0.00
+    pre_ftse          -2.52
+    pre_ftse_missing  +0.00
+    dax_lag           +2.45
+    cac_lag           +2.47
+    ftse_lag          +2.67
+    spy_oc_lag        -4.99
+    spy_cc_lag        -1.58
+    spy_cc5_lag      -12.21
+    spy_rv5           +2.96
+    spy_rv20          +2.02
+    vix_chg_lag      +10.78
+
+  Actual (SPY): opening gap -0.61%, open->close +10.60%  (UP)
+
+  Caveat: on the 2023-2026 held-out test this model's AUC was ~0.50; treat the probability as
+  a description of overnight conditions, not a trading signal. See results/summary.md.

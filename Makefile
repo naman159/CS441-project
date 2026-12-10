@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: all setup data test experiments figures predict clean-results
+.PHONY: all setup data test experiments figures examples predict clean-results
 
 all: data test experiments figures
 
@@ -25,6 +25,9 @@ experiments:              ## task 1 (direction), tasks 2-3 (gap, vol), timeline,
 
 figures:
 	$(PY) -m src.plots
+
+examples:                 ## replayed mornings used as input/output examples in the report
+	for d in 2024-08-05 2025-04-09; do $(PY) -m src.predict_today --date $$d --no-refresh; done > results/examples.txt
 
 predict:
 	$(PY) -m src.predict_today
