@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overnight markets and the U.S. open</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F3F5F8;
+    --surface: #FFFFFF;
+    --navy: #13294B;
+    --navy-2: #2A4470;
+    --text: #1D2433;
+    --muted: #5E6A80;
+    --faint: #A3ADBF;
+    --rule: #E2E6EE;
+    --wash: #EEF1F6;
+    --up: #1E7A57;
+    --up-bg: #E5F3EC;
+    --down: #B4321F;
+    --down-bg: #FBEAE6;
+    --orange: #E84A27;
+    --shadow: 0 1px 2px rgba(19, 41, 75, .06), 0 1px 1px rgba(19, 41, 75, .03);
+    --shadow-lift: 0 6px 16px rgba(19, 41, 75, .10);
+    --display: "Montserrat", "Helvetica Neue", Arial, sans-serif;
+    --body: "IBM Plex Sans", -apple-system, "Segoe UI", sans-serif;
+    --mono: "IBM Plex Mono", "SF Mono", Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 var(--body); -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 28px; }
+  .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .pos { color: var(--up); } .neg { color: var(--down); }
+  button, input { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+
+  /* ---------- header ---------- */
+  header { background: var(--surface); border-bottom: 1px solid var(--rule); position: sticky; top: 0; z-index: 20; }
+  .bar { display: flex; align-items: center; gap: 24px; height: 64px; }
+  h1 { font: 700 19px/1.2 var(--display); color: var(--navy); margin: 0; white-space: nowrap; }
+  .tabs { display: flex; gap: 4px; background: var(--wash); padding: 4px; border-radius: 10px; }
+  .tabs button { border: 0; background: none; padding: 7px 14px; border-radius: 7px; cursor: pointer; font-weight: 500; font-size: 14px; color: var(--muted); transition: background .15s, color .15s, box-shadow .15s; }
+  .tabs button:hover { color: var(--text); }
+  .tabs button[aria-selected="true"] { background: var(--surface); color: var(--navy); box-shadow: var(--shadow); }
+  .live { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--up); position: relative; }
+  .dot::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--up); opacity: 0; animation: ping 2.4s ease-out infinite; }
+  .live.off .dot { background: var(--down); } .live.off .dot::after { display: none; }
+  @keyframes ping { 0% { transform: scale(.5); opacity: .6; } 80%, 100% { transform: scale(1.6); opacity: 0; } }
+
+  main.wrap { padding-top: 28px; padding-bottom: 64px; }
+  .view[hidden] { display: none; }
+  .view { animation: fadein .25s ease; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  /* ---------- run layout ---------- */
+  .layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .side { position: sticky; top: 92px; display: grid; gap: 16px; }
+  .box { background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; box-shadow: var(--shadow); }
+  .side .box { padding: 18px; }
+  .step { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .step b { width: 22px; height: 22px; border-radius: 50%; background: var(--navy); color: #fff; display: grid; place-items: center; font: 600 12px var(--body); flex: none; }
+  .step span { font-weight: 600; font-size: 14px; color: var(--navy); }
+  .step small { margin-left: auto; font-size: 12px; color: var(--muted); }
+
+  .daypick { display: grid; grid-template-columns: 36px 1fr 36px; gap: 6px; }
+  .icon { height: 36px; border: 1px solid var(--rule); background: var(--surface); border-radius: 8px; cursor: pointer; display: grid; place-items: center; transition: border-color .15s, background .15s; }
+  .icon:hover { border-color: var(--navy); background: var(--wash); }
+  .icon svg { width: 16px; height: 16px; }
+  .daypick input { height: 36px; border: 1px solid var(--rule); border-radius: 8px; padding: 0 10px; font: 500 14px var(--mono); background: var(--surface); min-width: 0; }
+  .daypick input:hover { border-color: var(--navy); }
+  .hint { font-size: 12px; color: var(--muted); min-height: 16px; margin: 6px 0 10px; }
+  .sub-label { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { border: 1px solid var(--rule); background: var(--surface); border-radius: 999px; padding: 5px 11px; cursor: pointer; font-size: 13px; font-weight: 500; white-space: nowrap; transition: border-color .15s, background .15s, color .15s, transform .15s; }
+  .chip:hover { border-color: var(--navy); transform: translateY(-1px); }
+  .chip[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+
+  .slider { margin-bottom: 14px; }
+  .slider .top { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; margin-bottom: 4px; }
+  .slider .top span:first-child { font-weight: 500; }
+  .slider .val { font: 500 13px var(--mono); color: var(--muted); }
+  .slider .val.on { color: var(--orange); }
+  input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; background: none; cursor: pointer; margin: 0; }
+  input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--rule) 0 calc(50% - 1px), var(--faint) calc(50% - 1px) calc(50% + 1px), var(--rule) calc(50% + 1px)); }
+  input[type=range]::-moz-range-track { height: 4px; border-radius: 2px; background: var(--rule); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--surface); border: 2px solid var(--navy); margin-top: -6px; box-shadow: var(--shadow); transition: transform .12s; }
+  input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--surface); border: 2px solid var(--navy); }
+  input[type=range]:active::-webkit-slider-thumb { transform: scale(1.2); }
+  input[type=range].on::-webkit-slider-thumb { border-color: var(--orange); }
+  .reset { width: 100%; height: 34px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); cursor: pointer; font-size: 13px; font-weight: 500; color: var(--navy); transition: background .15s, border-color .15s; }
+  .reset:hover:not(:disabled) { background: var(--wash); border-color: var(--navy); }
+  .reset:disabled { color: var(--faint); cursor: default; }
+
+  /* ---------- run main column ---------- */
+  .dayhead { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+  .dayhead h2 { font: 700 26px/1.15 var(--display); color: var(--navy); margin: 0; }
+  .dayhead p { margin: 4px 0 0; color: var(--muted); min-height: 22px; }
+  .btn { height: 36px; display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--navy); background: var(--navy); color: #fff; border-radius: 8px; padding: 0 14px; font-weight: 500; font-size: 14px; cursor: pointer; transition: background .15s, transform .1s; }
+  .btn:hover { background: var(--navy-2); } .btn:active { transform: translateY(1px); }
+  .btn svg { width: 14px; height: 14px; }
+
+  .status { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); padding: 10px 14px; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; margin-bottom: 16px; }
+  .status code { font: 500 12.5px var(--mono); color: var(--navy); background: var(--wash); padding: 1px 6px; border-radius: 4px; }
+  .status .ok { width: 18px; height: 18px; border-radius: 50%; background: var(--up-bg); color: var(--up); display: grid; place-items: center; flex: none; }
+  .spin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--rule); border-top-color: var(--navy); animation: spin .7s linear infinite; flex: none; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .night { padding: 16px 20px 8px; margin-bottom: 16px; }
+  .panel-h { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .panel-h h3 { font: 600 15px/1.3 var(--body); margin: 0; }
+  .panel-h span { font-size: 12px; color: var(--muted); }
+  .night svg, .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+  svg text { font-family: var(--body); }
+  svg .mono { font-family: var(--mono); }
+
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 16px; }
+  .card { padding: 16px 18px; min-height: 124px; position: relative; overflow: hidden; }
+  .card .k { font-size: 13px; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; }
+  .card .k em { font-style: normal; font: 500 12px var(--mono); }
+  .card .v { font: 600 34px/1.15 var(--mono); margin: 8px 0 6px; letter-spacing: -.01em; }
+  .card .s { font-size: 13px; color: var(--muted); }
+  .card .s b { font-family: var(--mono); font-weight: 500; color: var(--text); }
+  .pending { color: var(--faint); }
+  .badge { display: inline-flex; align-items: center; gap: 8px; font: 600 17px/1 var(--body); padding: 9px 12px; border-radius: 8px; margin: 10px 0 8px; transform-origin: left center; }
+  .badge.hit { background: var(--up-bg); color: var(--up); }
+  .badge.miss { background: var(--down-bg); color: var(--down); }
+  .badge.wait { background: var(--wash); color: var(--faint); }
+  .pop { animation: pop .35s cubic-bezier(.3, 1.6, .5, 1); }
+  @keyframes pop { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
+  .reveal { animation: fadein .35s ease; }
+
+  .chart { padding: 18px 20px 12px; margin-bottom: 16px; }
+  .chart .cap { font-size: 13px; color: var(--muted); margin: 2px 0 6px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; vertical-align: -1px; margin-right: 6px; }
+  .bar-g { cursor: default; }
+  .bar-g rect.hit { fill: transparent; }
+  .bar-g:hover rect.b { filter: brightness(1.12); }
+
+  .after { display: flex; gap: 12px; align-items: flex-start; font-size: 14px; color: var(--muted); padding: 14px 16px; border-radius: 10px; background: var(--wash); margin-bottom: 16px; }
+  .after b { color: var(--text); font-weight: 600; }
+  .after .num { color: var(--text); font-weight: 500; }
+
+  details.console { background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; box-shadow: var(--shadow); }
+  details.console summary { cursor: pointer; padding: 12px 16px; font-size: 14px; font-weight: 500; color: var(--navy); list-style: none; display: flex; align-items: center; gap: 8px; }
+  details.console summary::-webkit-details-marker { display: none; }
+  details.console summary svg { width: 12px; height: 12px; transition: transform .15s; }
+  details.console[open] summary svg { transform: rotate(90deg); }
+  details.console summary small { margin-left: auto; color: var(--muted); font-weight: 400; font-size: 12px; }
+  details.console pre { margin: 0; padding: 14px 16px; border-top: 1px solid var(--rule); background: #FAFBFC; font: 12.5px/1.55 var(--mono); color: var(--text); overflow-x: auto; border-radius: 0 0 12px 12px; }
+
+  .busy .dim { opacity: .45; transition: opacity .2s; }
+  .dim { transition: opacity .2s; }
+
+  /* ---------- tooltip ---------- */
+  #tip { position: fixed; z-index: 50; pointer-events: none; background: var(--navy); color: #fff; border-radius: 8px; padding: 10px 12px; font-size: 12.5px; line-height: 1.45; box-shadow: var(--shadow-lift); opacity: 0; transform: translateY(4px); transition: opacity .12s, transform .12s; max-width: 280px; }
+  #tip.on { opacity: 1; transform: none; }
+  #tip b { display: block; font-size: 13px; margin-bottom: 4px; }
+  #tip table { border-collapse: collapse; width: 100%; }
+  #tip td { padding: 1px 0; } #tip td.n { text-align: right; padding-left: 14px; font-family: var(--mono); }
+  #tip .tot { gap: 16px; border-top: 1px solid rgba(255,255,255,.25); margin-top: 6px; padding-top: 6px; display: flex; justify-content: space-between; font-family: var(--mono); }
+
+  /* ---------- results view ---------- */
+  .eyebrow { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .compare .box { padding: 22px 24px; }
+  .compare h3 { font: 600 16px/1.3 var(--body); margin: 0; }
+  .compare .sub { font-size: 13px; color: var(--muted); }
+  .big { display: flex; align-items: baseline; gap: 10px; margin: 16px 0 6px; }
+  .big .num { font-size: 48px; font-weight: 600; line-height: 1; }
+  .big span:last-child { font-size: 13px; color: var(--muted); }
+  .meter { height: 8px; background: var(--wash); border-radius: 4px; position: relative; margin: 14px 0 6px; }
+  .meter i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; width: 0; transition: width 1s cubic-bezier(.2, .8, .2, 1); }
+  .meter u { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--faint); left: 0; }
+  .scale { display: flex; justify-content: space-between; font: 11px var(--mono); color: var(--muted); }
+  .compare ul { margin: 16px 0 0; padding: 0; list-style: none; font-size: 14px; }
+  .compare li { padding: 6px 0; border-top: 1px solid var(--rule); display: flex; justify-content: space-between; gap: 12px; }
+  .compare li span:last-child { font-family: var(--mono); font-weight: 500; }
+  .draw { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .shown .draw { stroke-dashoffset: 0; transition: stroke-dashoffset 1.4s cubic-bezier(.4, 0, .2, 1); }
+  .fade-pt { opacity: 0; transition: opacity .3s; } .shown .fade-pt { opacity: 1; transition-delay: var(--d, 0s); }
+  .src { font: 11.5px var(--mono); color: var(--faint); margin-top: 8px; }
+
+  /* ---------- offline ---------- */
+  .offline { max-width: 560px; margin: 80px auto; padding: 32px; text-align: left; }
+  .offline h2 { font: 700 22px var(--display); color: var(--navy); margin: 0 0 8px; }
+  .offline pre { background: var(--wash); padding: 12px 14px; border-radius: 8px; font: 14px var(--mono); }
+
+  @media (max-width: 980px) {
+    .layout { grid-template-columns: 1fr; }
+    .side { position: static; }
+    .live span { display: none; }
+  }
+  @media (max-width: 680px) {
+    .wrap { padding: 0 16px; }
+    .bar { height: auto; flex-wrap: wrap; padding: 12px 0; gap: 10px; }
+    .cards, .compare { grid-template-columns: 1fr; }
+    .chart, .night { overflow-x: auto; }
+    .chart svg, .night svg { min-width: 640px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <h1>Overnight markets and the U.S. open</h1>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-view="run" aria-selected="true">Run the model</button>
+      <button role="tab" data-view="results" aria-selected="false">Test-set results</button>
+    </nav>
+    <div class="live" id="live"><i class="dot"></i><span id="live-t">Connecting to the model…</span></div>
+  </div>
+</header>
+
+<main class="wrap" id="app">
+  <!-- ============ RUN ============ -->
+  <section class="view" id="run">
+    <div class="layout">
+      <aside class="side">
+        <div class="box">
+          <div class="step"><b>1</b><span>Pick a trading day</span></div>
+          <div class="daypick">
+            <button class="icon" id="prev" aria-label="Previous trading day"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3 5 8l5 5"/></svg></button>
+            <input type="date" id="date" aria-label="Trading day">
+            <button class="icon" id="next" aria-label="Next trading day"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3 5 5-5 5"/></svg></button>
+          </div>
+          <div class="hint" id="hint"></div>
+          <div class="sub-label">Or jump to a notable morning</div>
+          <div class="chips" id="chips"></div>
+        </div>
+        <div class="box">
+          <div class="step"><b>2</b><span>Try a what-if</span><small>reruns the model</small></div>
+          <div id="sliders"></div>
+          <button class="reset" id="reset" disabled>Back to what actually happened</button>
+        </div>
+      </aside>
+
+      <div id="out">
+        <div class="dayhead">
+          <div><h2 id="title">&nbsp;</h2><p id="note"></p></div>
+          <button class="btn" id="replay"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5v11l9-5.5z"/></svg>Replay the night</button>
+        </div>
+
+        <div class="status" id="status"><i class="spin"></i>Loading…</div>
+
+        <div class="dim">
+          <div class="box night">
+            <div class="panel-h"><h3>The night before the open</h3><span>Eastern Time. Asian and European times move by an hour with daylight saving.</span></div>
+            <svg id="nightsvg" viewBox="0 0 900 132" role="img" aria-label="Overnight timeline of market closes and opens"></svg>
+          </div>
+
+          <div class="cards">
+            <div class="box card"><div class="k">Model's call <em id="c-clock"></em></div><div class="v num" id="c-pred">—</div><div class="s" id="c-pred-s">&nbsp;</div></div>
+            <div class="box card"><div class="k">Actual open <em>9:30 a.m.</em></div><div class="v num" id="c-act">—</div><div class="s" id="c-act-s">vs. the previous close</div></div>
+            <div class="box card"><div class="k">Result</div><div id="c-verdict"></div><div class="s" id="c-verdict-s">&nbsp;</div></div>
+          </div>
+
+          <div class="box chart">
+            <div class="panel-h"><h3>How the call was built</h3><span>Hover a bar for the markets behind it</span></div>
+            <p class="cap">Each bar adds one group of markets as its data arrives. Their sum is the model's call.</p>
+            <svg id="wf" viewBox="0 0 900 330" role="img" aria-label="Contribution of each market group to the predicted opening gap"></svg>
+            <div class="legend" id="wf-legend"></div>
+          </div>
+
+          <div class="after" id="after"></div>
+
+          <details class="console" id="console">
+            <summary><svg viewBox="0 0 12 12" fill="currentColor"><path d="M4 2l5 4-5 4z"/></svg>Python output<small><code>src/predict_today.py</code></small></summary>
+            <pre id="log"></pre>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RESULTS ============ -->
+  <section class="view" id="results" hidden>
+    <div class="eyebrow" id="r-eyebrow"></div>
+    <div class="compare">
+      <div class="box">
+        <h3>Where the market opens</h3>
+        <div class="sub">Opening gap: previous close → open</div>
+        <div class="big"><span class="num pos" id="r-gap"></span><span>ROC-AUC, with Europe at 9:25 a.m.</span></div>
+        <div class="meter"><i id="m-gap" style="background:var(--up)"></i><u style="left:0%"></u></div>
+        <div class="scale"><span>0.5 coin flip</span><span>1.0 perfect</span></div>
+        <ul id="r-gap-list"></ul>
+      </div>
+      <div class="box">
+        <h3>What happens after the open</h3>
+        <div class="sub">Open → close (the original proposal)</div>
+        <div class="big"><span class="num" id="r-oc"></span><span>ROC-AUC</span></div>
+        <div class="meter"><i id="m-oc" style="background:var(--faint)"></i><u style="left:0%"></u></div>
+        <div class="scale"><span>0.5 coin flip</span><span>1.0 perfect</span></div>
+        <ul id="r-oc-list"></ul>
+      </div>
+    </div>
+
+    <div class="box chart" id="tl-box">
+      <div class="panel-h"><h3>The closer to the open, the better the call</h3><span>Hover a point for its value</span></div>
+      <p class="cap" id="tl-cap"></p>
+      <svg id="tl" viewBox="0 0 900 290" role="img" aria-label="Test AUC by clock time"></svg>
+      <div class="legend"><span><i style="background:var(--navy)"></i>Opening gap</span><span><i style="background:var(--orange)"></i>Open → close</span><span><i style="background:var(--wash);border:1px solid var(--rule)"></i>95% interval</span></div>
+      <div class="src">results/timeline/curve.csv</div>
+    </div>
+
+    <div class="box chart" id="yr-box">
+      <div class="panel-h"><h3>It holds every year</h3><span>Hover a year for its values</span></div>
+      <p class="cap">Walk-forward: each year's model is trained only on earlier years.</p>
+      <svg id="yr" viewBox="0 0 900 250" role="img" aria-label="AUC by year"></svg>
+      <div class="legend"><span><i style="background:var(--navy)"></i>Opening gap</span><span><i style="background:var(--orange)"></i>Open → close</span></div>
+      <div class="src">results/gap/walk_forward_by_year.csv · results/walk_forward_by_year.csv</div>
+    </div>
+  </section>
+</main>
+<div id="tip" role="tooltip"></div>
+
+<script>
+(() => {
+  const NS = "http://www.w3.org/2000/svg";
+  const css = getComputedStyle(document.documentElement);
+  const C = Object.fromEntries(["navy", "up", "down", "muted", "faint", "rule", "orange", "text", "wash"].map(k => [k, css.getPropertyValue("--" + k).trim()]));
+  const $ = id => document.getElementById(id);
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const pct = (x, d = 2) => (x >= 0 ? "+" : "−") + Math.abs(100 * x).toFixed(d) + "%";
+  const sign = x => x >= 0 ? "pos" : "neg";
+  const fmtDate = (s, o = { weekday: "long", month: "long", day: "numeric", year: "numeric" }) => new Date(s + "T12:00:00").toLocaleDateString("en-US", o);
+  const el = (tag, attrs = {}, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; };
+  const ease = t => 1 - Math.pow(1 - t, 3);
+  const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+
+  // ---------- tooltip ----------
+  const tip = $("tip");
+  function showTip(html, ev) { tip.innerHTML = html; tip.classList.add("on"); moveTip(ev); }
+  function moveTip(ev) {
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    let x = ev.clientX + 14, y = ev.clientY - h - 12;
+    if (x + w > innerWidth - 8) x = ev.clientX - w - 14;
+    if (y < 8) y = ev.clientY + 16;
+    tip.style.left = x + "px"; tip.style.top = y + "px";
+  }
+  const hideTip = () => tip.classList.remove("on");
+  function hover(node, html) {
+    node.addEventListener("mouseenter", e => showTip(typeof html === "function" ? html() : html, e));
+    node.addEventListener("mousemove", moveTip);
+    node.addEventListener("mouseleave", hideTip);
+  }
+
+  // ---------- model vocabulary ----------
+  // minutes after 4:00 p.m. ET the day before
+  const GROUPS = {
+    us_lag:         { label: "U.S. yesterday",   when: "4:00 p.m.", at: 0 },
+    europe_lag:     { label: "Europe yesterday", when: "4:00 p.m.", at: 30 },
+    europe_open:    { label: "Europe opens",     when: "3:00 a.m.", at: 660 },
+    asia:           { label: "Asia closes",      when: "4:00 a.m.", at: 720 },
+    europe_preopen: { label: "Europe by 9:25",   when: "9:25 a.m.", at: 1045 },
+  };
+  const ORDER = ["us_lag", "europe_lag", "europe_open", "asia", "europe_preopen"];
+  const INPUTS = {
+    us_lag: [["spy_cc_lag", "S&P 500, yesterday"], ["spy_oc_lag", "S&P 500, open→close"], ["spy_cc5_lag", "S&P 500, last 5 days"], ["vix_chg_lag", "VIX, change"]],
+    europe_lag: [["dax_lag", "DAX"], ["cac_lag", "CAC 40"], ["ftse_lag", "FTSE 100"]],
+    europe_open: [["dax_gap", "DAX at the open"], ["cac_gap", "CAC 40 at the open"]],
+    asia: [["nikkei_ret", "Nikkei 225"], ["hangseng_ret", "Hang Seng"], ["shanghai_ret", "Shanghai"]],
+    europe_preopen: [["pre_dax", "DAX"], ["pre_cac", "CAC 40"], ["pre_ftse", "FTSE 100"]],
+  };
+  const SLIDERS = [
+    ["us_lag", "U.S. yesterday", "added to the S&P 500's moves"],
+    ["asia", "Asia overnight", "added to Nikkei, Hang Seng, Shanghai"],
+    ["europe_open", "Europe at its open", "added to DAX and CAC 40 opens"],
+    ["europe_preopen", "Europe by 9:25 a.m.", "added to DAX, CAC 40, FTSE 100"],
+  ];
+  const EVENTS = [
+    { at: 0, label: "New York closes", lvl: 1 },
+    { at: 600, label: "Tokyo closes", lvl: 1 },
+    { at: 660, label: "Shanghai closes", lvl: 2 },
+    { at: 720, label: "Hong Kong closes", lvl: 1, anchor: "start" },
+    { at: 660, label: "Frankfurt, Paris open", lvl: -1 },
+    { at: 1045, label: "Europe at 9:25", lvl: -1, anchor: "end" },
+    { at: 1050, label: "New York opens", lvl: 1, anchor: "end", key: true },
+  ];
+  const END = 1050, SIM_END = 1130, PLAY_MS = 4200;
+  const hm = s => { const [h, m] = s.split(":").map(Number); return h === 0 && m === 0 ? "midnight" : `${(h + 11) % 12 + 1}${m ? ":" + String(m).padStart(2, "0") : ""} ${h < 12 ? "a.m." : "p.m."}`; };
+  const clock = m => { const t = (16 * 60 + Math.round(m)) % 1440, h = Math.floor(t / 60), mm = t % 60; return `${(h + 11) % 12 + 1}:${String(mm).padStart(2, "0")} ${h < 12 ? "a.m." : "p.m."}`; };
+
+  // ---------- state ----------
+  const S = { days: [], idx: new Map(), notable: [], date: null, base: null, cur: null, shifts: {}, req: 0, anim: 0, played: false };
+  SLIDERS.forEach(([k]) => S.shifts[k] = 0);
+
+  async function api(path) {
+    const r = await fetch(path, { cache: "no-store" });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || r.statusText);
+    return j;
+  }
+
+  // ---------- tabs ----------
+  const tabs = [...document.querySelectorAll(".tabs button")];
+  function go(view) {
+    tabs.forEach(t => t.setAttribute("aria-selected", t.dataset.view === view));
+    document.querySelectorAll(".view").forEach(v => v.hidden = v.id !== view);
+    history.replaceState(null, "", "#" + view);
+    if (view === "results") requestAnimationFrame(() => requestAnimationFrame(() => {
+      document.querySelectorAll("#results .chart").forEach(b => b.classList.add("shown"));
+      animateMeters();
+    }));
+  }
+  tabs.forEach(t => t.addEventListener("click", () => go(t.dataset.view)));
+
+  // ---------- controls ----------
+  function buildControls() {
+    const chips = $("chips");
+    S.notable.forEach(n => {
+      const b = document.createElement("button");
+      b.className = "chip"; b.textContent = n.short; b.dataset.date = n.date;
+      b.addEventListener("click", () => load(n.date));
+      hover(b, `<b>${fmtDate(n.date, { month: "short", day: "numeric", year: "numeric" })}</b>${n.note}`);
+      chips.appendChild(b);
+    });
+    const box = $("sliders");
+    SLIDERS.forEach(([k, label, help]) => {
+      const d = document.createElement("div"); d.className = "slider";
+      d.innerHTML = `<div class="top"><span>${label}</span><span class="val" id="v-${k}">as it happened</span></div>
+        <input type="range" id="s-${k}" min="-5" max="5" step="0.25" value="0" aria-label="${label}: ${help}">`;
+      box.appendChild(d);
+      const inp = d.querySelector("input");
+      hover(inp, `<b>${label}</b>Percentage points ${help}, then the model is refit and rerun.`);
+      inp.addEventListener("input", () => { S.shifts[k] = +inp.value; sliderLabel(k); queueWhatIf(); });
+      inp.addEventListener("dblclick", () => { inp.value = 0; S.shifts[k] = 0; sliderLabel(k); queueWhatIf(); });
+    });
+    $("reset").addEventListener("click", () => { resetSliders(); whatIf(); });
+    const inp = $("date");
+    inp.min = S.days[0]; inp.max = S.days[S.days.length - 1];
+    inp.addEventListener("change", () => {
+      const s = inp.value; if (!s) return;
+      if (S.idx.has(s)) return load(s);
+      let i = S.days.findIndex(d => d > s) - 1;
+      if (i < 0) i = s < S.days[0] ? 0 : S.days.length - 1;
+      load(S.days[i], `No U.S. trading on ${fmtDate(s, { month: "short", day: "numeric", year: "numeric" })}. Showing the trading day before.`);
+    });
+    $("prev").addEventListener("click", () => step(-1));
+    $("next").addEventListener("click", () => step(1));
+    $("replay").addEventListener("click", () => play());
+    document.addEventListener("keydown", e => {
+      if (["INPUT", "TEXTAREA"].includes(e.target.tagName) || $("run").hidden) return;
+      if (e.key === "ArrowLeft") step(-1);
+      if (e.key === "ArrowRight") step(1);
+    });
+  }
+  const step = d => { const i = S.idx.get(S.date) + d; if (i >= 0 && i < S.days.length) load(S.days[i]); };
+  function sliderLabel(k) {
+    const v = S.shifts[k], lab = $("v-" + k), inp = $("s-" + k);
+    lab.textContent = v ? (v > 0 ? "+" : "−") + Math.abs(v).toFixed(2) + " pts" : "as it happened";
+    lab.classList.toggle("on", !!v); inp.classList.toggle("on", !!v);
+    $("reset").disabled = SLIDERS.every(([k]) => !S.shifts[k]);
+  }
+  function resetSliders() { SLIDERS.forEach(([k]) => { S.shifts[k] = 0; $("s-" + k).value = 0; sliderLabel(k); }); }
+
+  // ---------- running the model ----------
+  function setStatus(busy, r) {
+    $("out").classList.toggle("busy", busy);
+    const s = $("status");
+    if (busy) { s.innerHTML = `<i class="spin"></i><span>Running <code>src/predict_today.py</code>, training on every day before ${fmtDate(S.date, { month: "short", day: "numeric", year: "numeric" })}…</span>`; return; }
+    if (!r) return;
+    s.innerHTML = `<i class="ok"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m2.5 6.5 2.3 2.3 4.7-5"/></svg></i>
+      <span>Ran <code>src/predict_today.py</code> in <b class="num">${r.elapsed_ms} ms</b>. Trained on <b class="num">${r.train.n.toLocaleString()}</b> days, ${r.train.start} to ${r.train.end}${r.shifted ? ", with your what-if applied" : ""}.</span>`;
+  }
+
+  async function load(date, hint = "") {
+    S.date = date; $("hint").textContent = hint;
+    $("date").value = date;
+    resetSliders();
+    const n = S.notable.find(n => n.date === date);
+    document.querySelectorAll("#chips .chip").forEach(c => c.setAttribute("aria-pressed", c.dataset.date === date));
+    $("title").textContent = fmtDate(date);
+    $("note").textContent = n ? n.note : "";
+    history.replaceState(null, "", `#run/${date}`);
+    const id = ++S.req;
+    setStatus(true);
+    try {
+      const r = await api(`/api/run?date=${date}`);
+      if (id !== S.req) return;
+      S.base = S.cur = r;
+      setStatus(false, r);
+      $("log").textContent = r.log;
+      play();
+    } catch (e) { if (id === S.req) fail(e); }
+  }
+
+  let wiTimer = 0;
+  function queueWhatIf() { clearTimeout(wiTimer); wiTimer = setTimeout(whatIf, 220); }
+  async function whatIf() {
+    const q = SLIDERS.map(([k]) => `&${k}=${S.shifts[k]}`).join("");
+    const id = ++S.req;
+    setStatus(true);
+    try {
+      const r = await api(`/api/run?date=${S.date}${q}`);
+      if (id !== S.req) return;
+      const from = S.cur; S.cur = r;
+      setStatus(false, r);
+      $("log").textContent = r.log;
+      tween(from, r);
+    } catch (e) { if (id === S.req) fail(e); }
+  }
+
+  function fail(e) {
+    $("out").classList.remove("busy");
+    $("status").innerHTML = `<span class="neg">The model could not run for this day: ${e.message}</span>`;
+  }
+
+  // ---------- waterfall model ----------
+  function columns(r) {
+    const g = r.gap;
+    const steps = ORDER.filter(k => k in g.contrib).map(k => ({ key: k, kind: "step", label: GROUPS[k].label, sub: GROUPS[k].when, at: GROUPS[k].at, value: g.contrib[k] }));
+    return [{ key: "base", kind: "start", label: "Average day", sub: "start", at: 0, value: g.intercept }, ...steps,
+      { key: "pred", kind: "pred", label: "Model's call", sub: "9:25 a.m.", at: 1045, value: g.gap },
+      { key: "actual", kind: "actual", label: "Actual open", sub: "9:30 a.m.", at: END, value: r.actual ? r.actual.gap : 0 }];
+  }
+  // fractions per column at sim-minute m (Infinity = complete)
+  const GROW = 55;
+  const fracAt = (cols, m) => cols.map(c => clamp((m - c.at) / GROW));
+  function geometry(cols, f) {
+    let run = 0;
+    return cols.map((c, i) => {
+      const v = c.value * f[i];
+      if (c.kind === "start") { run = v; return [0, v]; }
+      if (c.kind === "step") { const a = run; run += v; return [a, run]; }
+      return [0, v];
+    });
+  }
+  const callSoFar = (cols, f) => cols.reduce((s, c, i) => s + (c.kind === "start" || c.kind === "step" ? c.value * f[i] : 0), 0);
+
+  function scaleFor(...colsets) {
+    let lo = 0, hi = 0;
+    colsets.forEach(cols => geometry(cols, cols.map(() => 1)).forEach(([a, b]) => { lo = Math.min(lo, a, b); hi = Math.max(hi, a, b); }));
+    const pad = Math.max(0.002, (hi - lo) * 0.16);
+    return [lo - pad, hi + pad];
+  }
+
+  function drawWaterfall(cols, f, scale, ghost) {
+    const svg = $("wf"); svg.replaceChildren(); hideTip();
+    const W = 900, H = 330, L = 56, R = 8, T = 22, B = 52;
+    const [lo, hi] = scale, y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+    const range = hi - lo, tick = range > 0.08 ? 0.02 : range > 0.04 ? 0.01 : range > 0.015 ? 0.005 : 0.0025;
+    for (let v = Math.ceil(lo / tick) * tick; v <= hi + 1e-12; v += tick) {
+      const z = Math.abs(v) < 1e-9;
+      svg.append(el("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: z ? C.faint : C.rule }));
+      svg.append(el("text", { x: L - 10, y: y(v) + 4, "text-anchor": "end", "font-size": 11.5, fill: C.muted, class: "mono" }, z ? "0%" : (v > 0 ? "+" : "−") + Math.abs(100 * v).toFixed(tick < 0.005 ? 2 : 1) + "%"));
+    }
+    const n = cols.length, stepW = (W - L - R) / n, bw = Math.min(58, stepW * 0.52);
+    const sepX = L + stepW * (n - 2);
+    svg.append(el("line", { x1: sepX, x2: sepX, y1: 4, y2: H - 8, stroke: C.rule, "stroke-dasharray": "3 4" }));
+    const g = geometry(cols, f), gg = ghost ? geometry(ghost, ghost.map(() => 1)) : null;
+    cols.forEach((c, i) => {
+      const cx = L + stepW * i + stepW / 2, x = cx - bw / 2;
+      const [a, b] = g[i], on = f[i] > 0;
+      const grp = el("g", { class: "bar-g" });
+      grp.append(el("rect", { class: "hit", x: L + stepW * i, y: T - 10, width: stepW, height: H - T - B + 10 }));
+      if (gg && c.kind !== "actual") {
+        const [ga, gb] = gg[i];
+        grp.append(el("rect", { x: x - 3, y: y(Math.max(ga, gb)), width: bw + 6, height: Math.max(1, Math.abs(y(ga) - y(gb))), fill: "none", stroke: C.faint, "stroke-dasharray": "3 3", rx: 3 }));
+      }
+      if (on) {
+        const top = y(Math.max(a, b)), h = Math.max(1.5, Math.abs(y(a) - y(b)));
+        const fill = c.kind === "pred" ? C.navy : c.kind === "start" ? C.faint : c.kind === "actual" ? "#fff" : (c.value >= 0 ? C.up : C.down);
+        grp.append(el("rect", { class: "b", x, y: top, width: bw, height: h, rx: 3, fill, stroke: c.kind === "actual" ? C.orange : "none", "stroke-width": 2 }));
+        if (c.kind === "start" || c.kind === "step") {
+          const nx = L + stepW * (i + 1) + stepW / 2 - bw / 2;
+          if (f[i] >= 1) grp.append(el("line", { x1: x + bw, x2: nx, y1: y(b), y2: y(b), stroke: C.faint, "stroke-dasharray": "2 3" }));
+        }
+        const v = (c.kind === "step" ? c.value : c.value) * f[i], up = v >= 0;
+        const lab = el("text", { x: cx, y: up ? top - 7 : top + h + 15, "text-anchor": "middle", "font-size": 12.5, "font-weight": 600, class: "mono", fill: c.kind === "actual" ? C.orange : c.kind === "pred" ? C.navy : C.text }, pct(v));
+        grp.append(lab);
+      }
+      grp.append(el("text", { x: cx, y: H - B + 22, "text-anchor": "middle", "font-size": 12.5, "font-weight": c.kind === "pred" || c.kind === "actual" ? 600 : 500, fill: on ? C.text : C.faint }, c.label));
+      grp.append(el("text", { x: cx, y: H - B + 39, "text-anchor": "middle", "font-size": 11.5, fill: C.muted, class: "mono" }, c.sub));
+      hover(grp, () => barTip(c));
+      svg.append(grp);
+    });
+  }
+
+  function barTip(c) {
+    const r = S.cur;
+    if (c.kind === "start") return `<b>Average day</b>The model's starting point before any market news: the typical gap in its training data.<div class="tot"><span>Start</span><span>${pct(c.value)}</span></div>`;
+    if (c.kind === "pred") return `<b>Model's call at 9:25 a.m.</b>The sum of every bar to the left. Chance the market opens higher: ${Math.round(100 * r.gap.p_up)}%.<div class="tot"><span>Call</span><span>${pct(c.value)}</span></div>`;
+    if (c.kind === "actual") return `<b>Actual open, 9:30 a.m.</b>SPY's opening price against the previous close.<div class="tot"><span>Actual</span><span>${pct(c.value)}</span></div>`;
+    const rows = INPUTS[c.key].filter(([k]) => k in r.inputs).map(([k, n]) => `<tr><td>${n}</td><td class="n">${pct(r.inputs[k])}</td></tr>`).join("");
+    return `<b>${c.label} · ${c.sub}</b><table>${rows}</table><div class="tot"><span>Effect on the call</span><span>${pct(c.value)}</span></div>`;
+  }
+
+  // ---------- night strip ----------
+  function drawNight(m) {
+    const svg = $("nightsvg"); svg.replaceChildren();
+    const W = 900, L = 14, R = 14, Y = 70, x = t => L + clamp(t, 0, END) / END * (W - L - R);
+    const pm = clamp(m, 0, END);
+    svg.append(el("rect", { x: x(0), y: Y - 28, width: Math.max(0, x(pm) - x(0)), height: 56, fill: C.wash, rx: 6 }));
+    svg.append(el("line", { x1: x(0), x2: x(END), y1: Y, y2: Y, stroke: C.rule, "stroke-width": 3, "stroke-linecap": "round" }));
+    svg.append(el("line", { x1: x(0), x2: x(pm), y1: Y, y2: Y, stroke: C.navy, "stroke-width": 3, "stroke-linecap": "round" }));
+    [[0, "4 p.m."], [240, "8 p.m."], [480, "midnight"], [720, "4 a.m."], [960, "8 a.m."]].forEach(([t, s]) => {
+      svg.append(el("line", { x1: x(t), x2: x(t), y1: Y + 6, y2: Y + 10, stroke: C.faint }));
+      svg.append(el("text", { x: x(t) + (t === 0 ? 0 : 0), y: Y + 22, "text-anchor": t === 0 ? "start" : "middle", "font-size": 11, fill: C.faint, class: "mono" }, s));
+    });
+    EVENTS.forEach(ev => {
+      const lit = m >= ev.at, ex = x(ev.at);
+      const ly = ev.lvl === 2 ? 14 : ev.lvl === 1 ? 32 : 122;
+      svg.append(el("line", { x1: ex, x2: ex, y1: ev.lvl > 0 ? ly + 5 : Y + 8, y2: ev.lvl > 0 ? Y - 7 : ly - 12, stroke: lit ? C.faint : C.rule }));
+      svg.append(el("circle", { cx: ex, cy: Y, r: ev.key ? 6.5 : 5.5, fill: lit ? (ev.key ? C.orange : C.navy) : "#fff", stroke: lit ? (ev.key ? C.orange : C.navy) : C.faint, "stroke-width": 2 }));
+      svg.append(el("text", { x: ex + (ev.anchor === "start" ? -4 : ev.anchor === "end" ? 4 : 0), y: ly, "text-anchor": ev.anchor || "middle", "font-size": 12, "font-weight": lit ? 600 : 400, fill: lit ? C.text : C.faint }, ev.label));
+    });
+    if (m < END) {
+      svg.append(el("circle", { cx: x(pm), cy: Y, r: 10, fill: C.orange, opacity: 0.18 }));
+      svg.append(el("circle", { cx: x(pm), cy: Y, r: 4.5, fill: C.orange }));
+    }
+  }
+
+  // ---------- cards ----------
+  function cards(r, m, cols, f) {
+    const done = m >= SIM_END;
+    const call = m >= 1045 ? r.gap.gap : callSoFar(cols, f);
+    const p = $("c-pred");
+    p.textContent = pct(call); p.className = "v num " + sign(call);
+    $("c-clock").textContent = m >= 1045 ? "final, 9:25 a.m." : "so far, " + clock(m);
+    const base = S.base;
+    $("c-pred-s").innerHTML = r.shifted && base ? `As it happened: <b>${pct(base.gap.gap)}</b>` : `Chance it opens higher: <b>${Math.round(100 * r.gap.p_up)}%</b>`;
+    const a = $("c-act"), v = $("c-verdict");
+    if (m >= END && r.actual) {
+      if (!a.dataset.shown) { a.classList.add("reveal"); a.dataset.shown = 1; }
+      a.textContent = pct(r.actual.gap); a.className = "v num reveal " + sign(r.actual.gap);
+      $("c-act-s").textContent = "vs. the previous close";
+    } else {
+      a.textContent = "—"; a.className = "v num pending"; delete a.dataset.shown;
+      $("c-act-s").textContent = "revealed at 9:30 a.m.";
+    }
+    if (done && r.actual) {
+      const ok = Math.sign(r.gap.gap) === Math.sign(r.actual.gap);
+      const html = `<span class="badge ${ok ? "hit" : "miss"}">${ok ? "✓ Right direction" : "✗ Wrong direction"}</span>`;
+      if (v.dataset.k !== html) { v.innerHTML = html; v.firstChild.classList.add("pop"); v.dataset.k = html; }
+      $("c-verdict-s").innerHTML = `Off by <b>${Math.abs(100 * (r.actual.gap - r.gap.gap)).toFixed(2)}</b> percentage points`;
+    } else {
+      v.innerHTML = `<span class="badge wait">Waiting for the open</span>`; v.dataset.k = "";
+      $("c-verdict-s").innerHTML = "&nbsp;";
+    }
+  }
+
+  function after(r) {
+    const base = S.base;
+    $("after").innerHTML = `<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="${C.muted}" stroke-width="1.6" style="flex:none;margin-top:1px"><circle cx="10" cy="10" r="8"/><path d="M10 9v5M10 6.2v.1" stroke-linecap="round"/></svg>
+      <span><b>After the open:</b> the same run gives a <span class="num">${Math.round(100 * r.p_up)}%</span> chance that SPY closes above its open. It actually moved <span class="num ${sign(r.actual.oc)}">${pct(r.actual.oc)}</span>.
+      That part is a coin flip on the test set (AUC ${S.ev.headline.oc.auc.toFixed(2)}), so the overnight news is already in the opening price.</span>`;
+  }
+
+  function legend(shifted) {
+    $("wf-legend").innerHTML = `<span><i style="background:${C.up}"></i>Pushes the open up</span><span><i style="background:${C.down}"></i>Pushes it down</span><span><i style="background:${C.navy}"></i>Model's call</span><span><i style="background:#fff;border:2px solid ${C.orange}"></i>Actual open</span>` +
+      (shifted ? `<span><i style="background:none;border:1.5px dashed ${C.faint}"></i>As it happened</span>` : "");
+  }
+
+  // ---------- animation ----------
+  function frame(r, m, cols, scale, ghost) {
+    const f = fracAt(cols, m);
+    drawNight(m);
+    drawWaterfall(cols, f, scale, ghost);
+    cards(r, m, cols, f);
+  }
+
+  function play() {
+    const r = S.cur; if (!r) return;
+    cancelAnimationFrame(S.anim);
+    const cols = columns(r), scale = scaleFor(cols);
+    after(r); legend(false);
+    if (reduced) return frame(r, SIM_END, cols, scale);
+    const t0 = performance.now();
+    const tick = now => {
+      const m = Math.min(SIM_END, (now - t0) / PLAY_MS * SIM_END);
+      frame(r, m, cols, scale);
+      if (m < SIM_END) S.anim = requestAnimationFrame(tick);
+    };
+    S.anim = requestAnimationFrame(tick);
+  }
+
+  function tween(from, to) {
+    cancelAnimationFrame(S.anim);
+    const a = columns(from), b = columns(to), ghost = to.shifted ? columns(S.base) : null;
+    const scale = scaleFor(b, ghost || b, columns(S.base));
+    after(to); legend(!!ghost);
+    const mix = t => b.map((c, i) => ({ ...c, value: (a[i] ? a[i].value : 0) * (1 - t) + c.value * t }));
+    if (reduced) return frame(to, SIM_END, b, scale, ghost);
+    const t0 = performance.now();
+    const tick = now => {
+      const t = clamp((now - t0) / 450);
+      const cols = mix(ease(t));
+      drawNight(SIM_END); drawWaterfall(cols, cols.map(() => 1), scale, ghost);
+      cards({ ...to, gap: { ...to.gap, gap: cols.find(c => c.kind === "pred").value } }, SIM_END, cols, cols.map(() => 1));
+      if (t < 1) S.anim = requestAnimationFrame(tick);
+    };
+    S.anim = requestAnimationFrame(tick);
+  }
+
+  // ---------- results view ----------
+  function results(ev) {
+    const H = ev.headline;
+    $("r-eyebrow").innerHTML = `Held-out test set, scored once: <span class="num">${ev.test.start}</span> to <span class="num">${ev.test.end}</span>, ${ev.test.n} trading days. No model saw these days during training or tuning.`;
+    $("r-gap").textContent = H.gap_0925.auc.toFixed(2);
+    $("r-oc").textContent = H.oc.auc.toFixed(2);
+    const li = (a, b) => `<li><span>${a}</span><span>${b}</span></li>`;
+    $("r-gap-list").innerHTML = li("Right direction, with Europe at 9:25", Math.round(100 * H.gap_0925.acc) + "%") + li("Right direction, by 4:00 a.m.", Math.round(100 * H.gap_0400.acc) + "%") + li("Always guessing “up”", Math.round(100 * H.gap_base) + "%");
+    $("r-oc-list").innerHTML = li("Right direction", Math.round(100 * H.oc.acc) + "%") + li("Always guessing “up”", Math.round(100 * H.oc_base) + "%") + li("Better than a coin flip?", "No");
+    const n = ev.timeline[ev.timeline.length - 1].n;
+    $("tl-cap").textContent = `One model per clock time, trained only on what is known by then. It uses ${n} inputs, fewer than the headline model, so it peaks a little lower. The dashed line at 0.5 is a coin flip.`;
+    lineChart(ev.timeline); yearChart(ev.by_year);
+  }
+  function animateMeters() {
+    const H = S.ev.headline, w = v => clamp((v - 0.5) / 0.5) * 100 + "%";
+    $("m-gap").style.width = w(H.gap_0925.auc); $("m-oc").style.width = w(H.oc.auc);
+  }
+  function axes(svg, W, Hh, L, R, T, B, lo, hi, stepv) {
+    const y = v => T + (hi - v) / (hi - lo) * (Hh - T - B);
+    for (let v = lo; v <= hi + 1e-9; v += stepv) {
+      const half = Math.abs(v - 0.5) < 1e-9;
+      svg.append(el("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: half ? C.faint : C.rule, "stroke-dasharray": half ? "4 4" : "" }));
+      svg.append(el("text", { x: L - 10, y: y(v) + 4, "text-anchor": "end", "font-size": 11.5, fill: C.muted, class: "mono" }, v.toFixed(1)));
+    }
+    return y;
+  }
+  function lineChart(P) {
+    const svg = $("tl"), W = 900, Hh = 290, L = 44, R = 44, T = 12, B = 32;
+    const y = axes(svg, W, Hh, L, R, T, B, 0.4, 0.9, 0.1);
+    const x = i => L + 16 + i * (W - L - R - 16) / (P.length - 1);
+    [["gap", C.navy], ["oc", C.orange]].forEach(([k, col]) => {
+      const band = P.map((p, i) => `${x(i)},${y(p[k + "_hi"])}`).concat(P.map((p, i) => `${x(i)},${y(p[k + "_lo"])}`).reverse());
+      svg.append(el("polygon", { points: band.join(" "), fill: col, "fill-opacity": 0.09, class: "fade-pt" }));
+      svg.append(el("polyline", { points: P.map((p, i) => `${x(i)},${y(p[k])}`).join(" "), fill: "none", stroke: col, "stroke-width": 2.5, "stroke-linejoin": "round", pathLength: 1, class: "draw" }));
+    });
+    P.forEach((p, i) => {
+      svg.append(el("text", { x: x(i), y: Hh - B + 20, "text-anchor": "middle", "font-size": 11.5, fill: C.muted, class: "mono" }, hm(p.t)));
+      const g = el("g", { class: "fade-pt", style: `--d:${0.15 * i}s` });
+      g.append(el("rect", { x: x(i) - 22, y: T, width: 44, height: Hh - T - B, fill: "transparent" }));
+      g.append(el("circle", { cx: x(i), cy: y(p.gap), r: 4, fill: C.navy, stroke: "#fff", "stroke-width": 1.5 }));
+      g.append(el("circle", { cx: x(i), cy: y(p.oc), r: 4, fill: C.orange, stroke: "#fff", "stroke-width": 1.5 }));
+      hover(g, `<b>By ${hm(p.t)} ET</b><table><tr><td>Opening gap AUC</td><td class="n">${p.gap.toFixed(3)}</td></tr><tr><td>Open → close AUC</td><td class="n">${p.oc.toFixed(3)}</td></tr><tr><td>Inputs known</td><td class="n">${p.n}</td></tr></table>`);
+      svg.append(g);
+    });
+    const last = P[P.length - 1];
+    svg.append(el("text", { x: x(P.length - 1) + 10, y: y(last.gap) + 4, "font-size": 13, "font-weight": 600, fill: C.navy, class: "mono fade-pt", style: "--d:1.3s" }, last.gap.toFixed(2)));
+    svg.append(el("text", { x: x(P.length - 1) + 10, y: y(last.oc) + 4, "font-size": 13, "font-weight": 600, fill: C.orange, class: "mono fade-pt", style: "--d:1.3s" }, last.oc.toFixed(2)));
+  }
+  function yearChart(Y) {
+    const svg = $("yr"), W = 900, Hh = 250, L = 44, R = 16, T = 12, B = 32;
+    const y = axes(svg, W, Hh, L, R, T, B, 0.4, 0.9, 0.1);
+    const x = i => L + 30 + i * (W - L - R - 60) / (Y.length - 1);
+    Y.forEach((r, i) => {
+      const g = el("g", { class: "fade-pt", style: `--d:${0.06 * i}s` });
+      g.append(el("rect", { x: x(i) - 26, y: T, width: 52, height: Hh - T - B, fill: "transparent" }));
+      g.append(el("line", { x1: x(i), x2: x(i), y1: y(r.gap), y2: y(r.oc), stroke: C.rule, "stroke-width": 3, "stroke-linecap": "round" }));
+      g.append(el("circle", { cx: x(i), cy: y(r.gap), r: 5.5, fill: C.navy }));
+      g.append(el("circle", { cx: x(i), cy: y(r.oc), r: 5.5, fill: C.orange }));
+      hover(g, `<b>${r.year}</b><table><tr><td>Opening gap AUC</td><td class="n">${r.gap.toFixed(3)}</td></tr><tr><td>Open → close AUC</td><td class="n">${r.oc.toFixed(3)}</td></tr></table>`);
+      svg.append(g);
+      svg.append(el("text", { x: x(i), y: Hh - B + 20, "text-anchor": "middle", "font-size": 11.5, fill: C.muted, class: "mono" }, r.year));
+    });
+  }
+
+  // ---------- boot ----------
+  function offline() {
+    const live = $("live"); live.classList.add("off"); $("live-t").textContent = "Model server not running";
+    $("app").innerHTML = `<div class="box offline"><h2>Start the model server</h2>
+      <p>This demo runs the real model every time you pick a day, so it needs its Python server. In the project folder, run:</p>
+      <pre>make demo</pre><p style="color:var(--muted);font-size:14px">It opens this page at <span class="num">http://127.0.0.1:8441</span>.</p></div>`;
+  }
+
+  async function boot() {
+    let info;
+    try { info = await api("/api/info"); } catch { return offline(); }
+    S.days = info.days; S.idx = new Map(info.days.map((d, i) => [d, i])); S.notable = info.notable; S.ev = info.evidence;
+    $("live-t").textContent = `Model server live · scikit-learn ${info.versions.sklearn}`;
+    buildControls(); results(info.evidence);
+    const [view, d] = location.hash.slice(1).split("/");
+    go(view === "results" ? "results" : "run");
+    load(S.idx.has(d) ? d : info.notable[0].date);
+  }
+  boot();
+})();
+</script>
+</body>
+</html>

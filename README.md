@@ -41,6 +41,7 @@ make test         # 13 leakage, alignment and timezone tests
 make experiments  # all four tasks -> results/  (30-40 min)
 make figures      # results/figures/*.png
 make examples     # replay two past mornings -> results/examples.txt
+make demo         # local demo server: replay any morning with the live model
 make predict      # run the morning app for today (04:00-09:30 ET)
 ```
 
@@ -140,7 +141,9 @@ src/
   europe_intraday.py   cross-check against Yahoo hourly cash indices
   plots.py             figures
   predict_today.py     the morning app: gap nowcast with per-market attribution
+  demo.py              local server for the browser demo; runs predict_today.py per request
 tests/test_leakage.py
+demo/                  browser demo: any morning 2015-2026, what-if sliders, test-set results
 data/                  cached daily data, minute-data snapshots, processed dataset
 results/               tables (summary.md per task), figures, logs
 ```

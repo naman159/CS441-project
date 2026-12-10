@@ -69,10 +69,13 @@ def gap_nowcast(d, x_all, groups, today):
         v = 100 * contrib[groups[k]].sum()
         bar = ("+" if v > 0 else "-") * min(25, int(abs(v) * 50))
         print(f"    {label[k]:26s} {v:+.2f}%  {bar}")
-    return p_up, g_hat
+    return {"p_up": float(p_up), "gap": float(g_hat), "intercept": float(r.intercept_),
+            "with_preopen": "europe_preopen" in names, "cols": cols,
+            "contrib": {k: float(contrib[groups[k]].sum()) for k in names}}
 
 
-def main(date=None, refresh=True):
+def main(date=None, refresh=True, shift=None):
+    """shift: optional {feature: amount} added to today's inputs (what-if runs)."""
     today = pd.Timestamp(date or pd.Timestamp.now(tz="America/New_York").date())
     if refresh:
         download_daily(refresh=True)
@@ -90,11 +93,13 @@ def main(date=None, refresh=True):
     # levels come from Yahoo 1-minute bars of the cash indices instead.
     for name in F.PRE_EU:
         c = f"pre_{name}"
-        if c in x_all and x_all.get(f"{c}_missing", 0) == 1:
+        if refresh and c in x_all and x_all.get(f"{c}_missing", 0) == 1:
             v = _live_pre(name, today)
             if v is not None:
                 x_all[c], x_all[f"{c}_missing"] = v, 0.0
-    gap_nowcast(d, x_all, groups, today)
+    for c, v in (shift or {}).items():
+        x_all[c] += v
+    gap = gap_nowcast(d, x_all, groups, today)
     x = x_all[cols]
     if x.isna().any():
         raise SystemExit(f"Missing inputs for {today.date()}: {list(x[x.isna()].index)}")
@@ -117,15 +122,21 @@ def main(date=None, refresh=True):
     if closed:
         print(f"  Closed / not yet open today: {', '.join(closed)}")
     spy = load_daily(C.AUX_TICKERS["spy"])
+    actual = None
     if today in spy.index:  # replaying a past morning: show what actually happened
         prev_close = spy.loc[spy.index < today, "Close"].iloc[-1]
         o, c = spy.loc[today, "Open"], spy.loc[today, "Close"]
-        print(f"\n  Actual (SPY): opening gap {100 * np.log(o / prev_close):+.2f}%, "
-              f"open->close {100 * np.log(c / o):+.2f}%  ({'UP' if c > o else 'DOWN'})")
+        actual = {"gap": float(np.log(o / prev_close)), "oc": float(np.log(c / o))}
+        print(f"\n  Actual (SPY): opening gap {100 * actual['gap']:+.2f}%, "
+              f"open->close {100 * actual['oc']:+.2f}%  ({'UP' if c > o else 'DOWN'})")
     print("\n  Caveat: on the 2023-2026 held-out test this model's AUC was ~0.50; treat the "
           "probability as\n  a description of overnight conditions, not a trading signal. "
           "See results/summary.md.")
-    return {"date": str(today.date()), "p_up": p, "contrib": by_group, "params": json.dumps(params)}
+    return {"date": str(today.date()), "p_up": float(p), "contrib": by_group,
+            "params": json.dumps(params), "gap": gap, "actual": actual,
+            "inputs": {c: float(x_all[c]) for c in dict.fromkeys(cols + gap["cols"])
+                       if not c.endswith(("_closed", "_missing"))},
+            "train": {"n": len(d), "start": str(d.index[0].date()), "end": str(d.index[-1].date())}}
 
 
 if __name__ == "__main__":
