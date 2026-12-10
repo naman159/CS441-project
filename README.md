@@ -45,8 +45,11 @@ make predict      # run the morning app for today (04:00-09:30 ET)
 ```
 
 The processed data and derived snapshots are committed, so the commands above
-work without downloading anything. `make data` rebuilds everything from the
-original sources: about 10 minutes and 250 MB of minute bars. The reported
+work without downloading anything. The one exception is the clock-time
+timeline (`src/timeline.py`), which needs the raw minute bars. Without them it
+is skipped and the committed `results/timeline/` is kept. `make data` rebuilds
+everything from the original sources: about 10 minutes and 250 MB of minute
+bars. The reported
 sample is fixed at 2026-11-13 (`SAMPLE_END` in `src/config.py`), so a fresh
 download does not change the published numbers.
 

@@ -134,6 +134,10 @@ def evaluate_point(X, d, ycls, yreg=None):
 
 
 def main():
+    if not any((H.RAW / H.SYMBOLS["spx"][0]).glob("*.zip")):
+        print("timeline: skipped, needs the raw minute data (run `make data` first); "
+              "keeping the existing results/timeline/")
+        return
     out = C.RESULTS_DIR / "timeline"
     out.mkdir(parents=True, exist_ok=True)
     d = add_task_columns(pd.read_parquet(C.PROCESSED))
